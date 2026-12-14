@@ -1227,3 +1227,21 @@ msgstr "Detekovat ve směsi"
 
 msgid "Detectar por Fonte"
 msgstr "Detekovat podle zdroje"
+
+msgid "Executar comando"
+msgstr "Spustit příkaz"
+
+msgid "Coman&do a Executar:"
+msgstr "Příkaz &ke spuštění:"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "Do pole Příkaz ke spuštění nebyl zadán žádný příkaz."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Příkaz \"{comando}\" nelze spustit:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} není spuštěn. Otevřete program, abyste ho mohli otestovat."
+
+msgid "Não foi possível testar este processo."
+msgstr "Tento proces nelze otestovat."

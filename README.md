@@ -48,7 +48,9 @@ history.
   it repeats. With "Include Subfolders", the audio files of the folders inside
   it play too, each folder after the files of the one above it. It has its own volume, equalizer, effects and stereo setting.
   It is only heard in the recording, unless "Play While Recording" is checked:
-  then it is also played, as it is recorded. A crossfade between the files is
+  then it is also played, as it is recorded, with its volume and balance but
+  without the equalizer, effects or side chain, which are heard with "Monitor
+  Recording". A crossfade between the files is
   set with three sliders, from 0 to 20 seconds, each working on its own: "Start
   the Next File Early" starts the next file before the end of the one playing,
   "Fade Out at the End of the File" takes the one playing down over its last
@@ -63,7 +65,8 @@ history.
   side chain and stereo setting, and Test plays it with all of them. It
   connects on its own, without holding up the recording: until it does, and
   whenever the connection drops, it is silent, and it connects again by itself.
-  With "Play While Recording", it is also heard while it is recorded.
+  With "Play While Recording", it is also heard while it is recorded, with its
+  volume and balance but without the equalizer, effects or side chain.
 - **Channels to record.** Each source can record both of its channels, or only
   the left or only the right one: a microphone that an interface puts on the
   left channel alone, for example. "Stereo" still decides where it goes: with
@@ -85,7 +88,9 @@ history.
   down to mono, while the others stay in stereo.
 - **Test before recording.** The Test button lets you hear the device with the
   volume and balance already set, and with its equalizer, effects, noise
-  remover and stereo setting.
+  remover and stereo setting. It also works for a running process and for an
+  executable (its first copy running): since the program is playing anyway,
+  its own sound is heard together with the processed one.
 - **Equalizer per source.** Ten bands, from 31 Hz to 16 kHz, each with its
   own gain, a preamp, and presets: the classic Winamp ones, plus curves for
   voice, podcast, telephone and more. The sliders say the gain in dB to the
@@ -194,10 +199,13 @@ history.
   hour and a half), and the recording stops by itself when it gets there.
   Pausing also pauses the count.
 - **When the recording ends**, in the main window: do nothing (the default),
-  close the program, hibernate, sleep, shut down or restart the computer, as
-  soon as the recording stops, by Stop or by itself. Closing the program stays
-  chosen; after hibernating, sleeping, shutting down or restarting, the choice
-  goes back to doing nothing. Hibernate and sleep are listed only where
+  close the program, run a command, hibernate, sleep, shut down or restart the
+  computer, as soon as the recording stops, by Stop or by itself. "Run command"
+  shows the "Command to Run" field, which takes what the Windows Run box takes:
+  a program, a document, a folder or an address, with its parameters; if it
+  cannot be run, a message says why. Closing the program stays
+  chosen; after running a command, hibernating, sleeping, shutting down or
+  restarting, the choice goes back to doing nothing. Hibernate and sleep are listed only where
   the computer has them; with Modern Standby, sleep turns the screen off, which
   is how those computers go to sleep.
 - **Start with Windows**, optional. The program stays portable: if its folder
@@ -263,7 +271,12 @@ arrived, so a capture that was held up and then hands over what it kept is
 never taken for a gap. When a source really stops delivering (a loopback with nothing
 playing, a sound card that went to sleep, a program that went quiet), the time
 it was gone becomes silence and its audio comes back exactly in time. A device
-or process capture that drops out is opened again by itself. Differences
+or process capture that drops out is opened again by itself, and a device
+unplugged in the middle of a recording comes back into it, in time, as soon as
+it is plugged in again. Devices are kept by their name in Windows: one that is
+not there when the program opens or a recording starts stays in the sources,
+silent, and is recorded once it comes back, even if Windows gave it another
+number. Differences
 between sound card clocks are compensated gradually, without cuts, and encoding
 and disk writes never hold up the capture.
 

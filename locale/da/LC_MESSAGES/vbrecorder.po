@@ -1224,3 +1224,21 @@ msgstr "Registrer i mikset"
 
 msgid "Detectar por Fonte"
 msgstr "Registrer pr. kilde"
+
+msgid "Executar comando"
+msgstr "Kør kommando"
+
+msgid "Coman&do a Executar:"
+msgstr "&Kommando, der skal køres:"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "Der er ikke skrevet nogen kommando i Kommando, der skal køres."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Kommandoen \"{comando}\" kunne ikke køres:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} kører ikke. Åbn programmet for at teste det."
+
+msgid "Não foi possível testar este processo."
+msgstr "Denne proces kunne ikke testes."

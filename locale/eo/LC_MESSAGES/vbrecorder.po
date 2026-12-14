@@ -1224,3 +1224,21 @@ msgstr "Detekti en la miksaĵo"
 
 msgid "Detectar por Fonte"
 msgstr "Detekti po fonto"
+
+msgid "Executar comando"
+msgstr "Ruli komandon"
+
+msgid "Coman&do a Executar:"
+msgstr "Komando rulota (&W):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "Neniu komando estis tajpita en Komando rulota."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Ne eblis ruli la komandon \"{comando}\":\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} ne funkcias. Malfermu la programon por testi ĝin."
+
+msgid "Não foi possível testar este processo."
+msgstr "Ne eblis testi ĉi tiun procezon."

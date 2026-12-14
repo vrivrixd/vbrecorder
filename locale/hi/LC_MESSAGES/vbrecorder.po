@@ -1226,3 +1226,21 @@ msgstr "मिक्स में पहचानें"
 
 msgid "Detectar por Fonte"
 msgstr "स्रोत के अनुसार पहचानें"
+
+msgid "Executar comando"
+msgstr "कमांड चलाएँ"
+
+msgid "Coman&do a Executar:"
+msgstr "चलाने के लिए कमांड(&B):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "चलाने के लिए कमांड में कोई कमांड नहीं लिखा गया।"
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "कमांड \"{comando}\" नहीं चलाया जा सका:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} नहीं चल रहा है। इसे जाँचने के लिए प्रोग्राम खोलें।"
+
+msgid "Não foi possível testar este processo."
+msgstr "इस प्रोसेस की जाँच नहीं की जा सकी।"

@@ -1215,3 +1215,21 @@ msgstr "在混音中检测"
 
 msgid "Detectar por Fonte"
 msgstr "按音源检测"
+
+msgid "Executar comando"
+msgstr "运行命令"
+
+msgid "Coman&do a Executar:"
+msgstr "要运行的命令(&B):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "“要运行的命令”中没有输入命令。"
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "无法运行命令“{comando}”:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} 未在运行。请打开该程序以进行测试。"
+
+msgid "Não foi possível testar este processo."
+msgstr "无法测试此进程。"

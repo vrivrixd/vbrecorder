@@ -1195,3 +1195,21 @@ msgstr ""
 
 msgid "Detectar por Fonte"
 msgstr ""
+
+msgid "Executar comando"
+msgstr ""
+
+msgid "Coman&do a Executar:"
+msgstr ""
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr ""
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr ""
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr ""
+
+msgid "Não foi possível testar este processo."
+msgstr ""

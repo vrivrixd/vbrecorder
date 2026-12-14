@@ -35,6 +35,8 @@
 #include "fx_chain.h"
 #include "tags.h"
 
+class ProcessLoopbackCapture;
+
 class AudioEngine {
 public:
     AudioEngine();
@@ -58,6 +60,12 @@ public:
     std::vector<std::pair<int, std::wstring>> GetInputDevices();
     /* The output devices, by BASS number; the default one is not in it. */
     std::vector<std::pair<int, std::wstring>> GetOutputDevices();
+    /* A recording device's name in Windows (untranslated), which finds it
+       again later; empty if there is no such device. */
+    std::wstring InputDeviceKey(int idx);
+    /* The number of the recording device with that name now, preferring
+       the one given if it is still that device; -1 if it is not there. */
+    int FindInputDevice(const std::wstring& key, int prefer = -1);
     /* Monitoring: the checked sources are heard, live, as they go into the
        recording (effects, volume, balance), on an output device (-1 is the
        default one). Before recording, the sources must be captured: the
@@ -72,9 +80,13 @@ public:
     void PlayTone(DWORD frequency, DWORD duration);
 
     /* Live test: captures the device and plays it on the default output. */
-    bool IsMonitoring() const { return monitor_rec_ != 0; }
+    bool IsMonitoring() const { return monitor_rec_ != 0 || monitor_cap_ != nullptr; }
     bool StartMonitor(int dev_idx, double volume, int sample_rate, int channels,
                       const FxSettings& fx, int* error);
+    /* The test of a running process: its audio, captured as in the
+       recording, with the volume, balance and effects given. The process
+       itself goes on being heard too. False if its capture did not start. */
+    bool StartProcessTest(DWORD pid, double volume, int channels, const FxSettings& fx);
     void SetMonitorVolume(double volume);
     /* The balance of the test, kept for the next one too. */
     void SetMonitorPan(double pan);
@@ -268,6 +280,13 @@ private:
     std::mutex monitor_mutex_;
     static void CALLBACK MonitorDsp(DWORD handle, DWORD channel, void* buffer, DWORD length, void* user);
     std::vector<float> monitor_buf_;  // used by the capture thread of the test
+    /* The test of a process: its capture, and what passes its audio on. */
+    struct TestSink;
+    std::unique_ptr<ProcessLoopbackCapture> monitor_cap_;
+    std::unique_ptr<TestSink> monitor_sink_;
+    /* Puts captured audio of the test (two channels) through its chain and
+       into the stream heard. */
+    void FeedMonitor(const float* data, DWORD frames);
     int monitor_dev_ = -1, monitor_rate_ = 0, monitor_chans_ = 0;
     int monitor_asked_rate_ = 0, monitor_asked_chans_ = 0;
     double monitor_volume_ = 1.0;

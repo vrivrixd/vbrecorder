@@ -1224,3 +1224,21 @@ msgstr "Detect in the Mix"
 
 msgid "Detectar por Fonte"
 msgstr "Detect per Source"
+
+msgid "Executar comando"
+msgstr "Run command"
+
+msgid "Coman&do a Executar:"
+msgstr "Command to Run (&J):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "No command was typed in Command to Run."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Could not run the command \"{comando}\":\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} is not running. Open the program to test it."
+
+msgid "Não foi possível testar este processo."
+msgstr "Could not test this process."

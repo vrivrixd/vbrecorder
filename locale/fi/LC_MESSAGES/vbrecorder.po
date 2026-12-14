@@ -1223,3 +1223,21 @@ msgstr "Tunnista miksauksesta"
 
 msgid "Detectar por Fonte"
 msgstr "Tunnista lähteittäin"
+
+msgid "Executar comando"
+msgstr "Suorita komento"
+
+msgid "Coman&do a Executar:"
+msgstr "Suoritettava komento (&B):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "Suoritettava komento -kenttään ei kirjoitettu komentoa."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Komentoa \"{comando}\" ei voitu suorittaa:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} ei ole käynnissä. Avaa ohjelma testataksesi sitä."
+
+msgid "Não foi possível testar este processo."
+msgstr "Tätä prosessia ei voitu testata."

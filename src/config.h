@@ -32,7 +32,7 @@
 
 /* Program version, in a single place. It stays out of the translatable texts on
    purpose: bumping the version does not invalidate any translation. */
-#define VB_VERSION L"1.5.4"
+#define VB_VERSION L"1.5.5"
 
 /* Recording buffer, in milliseconds: how long a capture may be held up without
    losing audio. The default is the one BASS itself uses for recording. */
@@ -78,6 +78,7 @@ struct SourceEntry {
     bool subfolders = false;
     double pan = 0.0;  // -1 left, 0 center, +1 right
     bool listen = false;  // background audio or stream URL: also played while recording
+    std::wstring key;     // device: its name in Windows, to find it again
 };
 
 /* A recording source. An "exe" source is every process with that executable
@@ -99,7 +100,14 @@ struct Source {
     bool subfolders = false;
     double pan = 0.0;  // -1 left, 0 center, +1 right
     bool listen = false;
+    /* A device: its name in Windows (BASS's, untranslated). The number of a
+       device changes when devices come and go between sessions; the name
+       finds it again, and keeps the source while it is unplugged. */
+    std::wstring key;
 };
+
+/* The id of a device source whose device is not there now. */
+const int DEVICE_ABSENT = -10;
 
 
 /* Whether two sources are the same device, process or executable. */

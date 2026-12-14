@@ -1226,3 +1226,21 @@ msgstr "Откриване в микса"
 
 msgid "Detectar por Fonte"
 msgstr "Откриване по източник"
+
+msgid "Executar comando"
+msgstr "Изпълнение на команда"
+
+msgid "Coman&do a Executar:"
+msgstr "&Команда за изпълнение:"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "Не е въведена команда в „Команда за изпълнение“."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Командата \"{comando}\" не можа да бъде изпълнена:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} не е стартиран. Отворете програмата, за да я тествате."
+
+msgid "Não foi possível testar este processo."
+msgstr "Този процес не можа да бъде тестван."

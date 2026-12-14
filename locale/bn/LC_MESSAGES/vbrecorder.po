@@ -1226,3 +1226,21 @@ msgstr "মিক্সে শনাক্ত করুন"
 
 msgid "Detectar por Fonte"
 msgstr "উৎস অনুযায়ী শনাক্ত করুন"
+
+msgid "Executar comando"
+msgstr "কমান্ড চালান"
+
+msgid "Coman&do a Executar:"
+msgstr "চালানোর কমান্ড(&B):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "চালানোর কমান্ড-এ কোনো কমান্ড লেখা হয়নি।"
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "কমান্ড \"{comando}\" চালানো যায়নি:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} চালু নেই। পরীক্ষা করতে প্রোগ্রামটি খুলুন।"
+
+msgid "Não foi possível testar este processo."
+msgstr "এই প্রসেসটি পরীক্ষা করা যায়নি।"

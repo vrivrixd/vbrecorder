@@ -1240,3 +1240,21 @@ msgstr "الاكتشاف في المزيج"
 
 msgid "Detectar por Fonte"
 msgstr "الاكتشاف لكل مصدر"
+
+msgid "Executar comando"
+msgstr "تشغيل أمر"
+
+msgid "Coman&do a Executar:"
+msgstr "الأمر المراد تشغيله(&B):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "لم تتم كتابة أي أمر في الأمر المراد تشغيله."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "تعذر تشغيل الأمر \"{comando}\":\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} ليس قيد التشغيل. افتح البرنامج لاختباره."
+
+msgid "Não foi possível testar este processo."
+msgstr "تعذر اختبار هذه العملية."

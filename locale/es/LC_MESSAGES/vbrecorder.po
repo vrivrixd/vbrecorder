@@ -1225,3 +1225,21 @@ msgstr "Detectar en la mezcla"
 
 msgid "Detectar por Fonte"
 msgstr "Detectar por fuente"
+
+msgid "Executar comando"
+msgstr "Ejecutar comando"
+
+msgid "Coman&do a Executar:"
+msgstr "Comando a ejecutar (&F):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "No se escribió ningún comando en Comando a ejecutar."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "No se pudo ejecutar el comando \"{comando}\":\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} no se está ejecutando. Abra el programa para probarlo."
+
+msgid "Não foi possível testar este processo."
+msgstr "No se pudo probar este proceso."

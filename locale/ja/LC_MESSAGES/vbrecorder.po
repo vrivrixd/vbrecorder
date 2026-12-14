@@ -1217,3 +1217,21 @@ msgstr "ミックスで検出"
 
 msgid "Detectar por Fonte"
 msgstr "ソースごとに検出"
+
+msgid "Executar comando"
+msgstr "コマンドを実行"
+
+msgid "Coman&do a Executar:"
+msgstr "実行するコマンド(&B):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "「実行するコマンド」にコマンドが入力されていません。"
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "コマンド「{comando}」を実行できませんでした:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} は実行されていません。テストするにはプログラムを開いてください。"
+
+msgid "Não foi possível testar este processo."
+msgstr "このプロセスをテストできませんでした。"

@@ -1226,3 +1226,21 @@ msgstr "Détecter dans le mixage"
 
 msgid "Detectar por Fonte"
 msgstr "Détecter par source"
+
+msgid "Executar comando"
+msgstr "Exécuter une commande"
+
+msgid "Coman&do a Executar:"
+msgstr "Commande à e&xécuter :"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "Aucune commande n'a été saisie dans Commande à exécuter."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Impossible d'exécuter la commande \"{comando}\" :\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} n'est pas en cours d'exécution. Ouvrez le programme pour le tester."
+
+msgid "Não foi possível testar este processo."
+msgstr "Impossible de tester ce processus."

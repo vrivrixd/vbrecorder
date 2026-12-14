@@ -141,6 +141,7 @@ void ConfigManager::Load() {
                    {L"monitorar", L"False"},
                    {L"monitor_dispositivo", L""},
                    {L"ao_terminar", L"nada"},
+                   {L"comando", L""},
                    {L"duracao", L""},
                    {L"arquivo", L""},
                    {L"diretorio", L""},
@@ -181,7 +182,8 @@ void ConfigManager::Load() {
             {L"subpasta", L"True"},
             {L"monitorar", L"False"},
             {L"monitor_dispositivo", L""},
-            {L"ao_terminar", L"nada"}};
+            {L"ao_terminar", L"nada"},
+            {L"comando", L""}};
         for (auto& p : defaults)
             if (!Lookup(cfg->items, p.first)) Put(cfg->items, p.first, p.second);
     }
@@ -207,7 +209,7 @@ void ConfigManager::Save() {
     };
     sort_items(Ensure(L"CONFIG").items,
                {L"formato", L"bitrate", L"flac_nivel", L"taxa", L"bits", L"canais", L"fontes",
-                L"reproduzir_tons", L"arquivos_separados", L"subpasta", L"monitorar", L"monitor_dispositivo", L"ao_terminar", L"duracao", L"arquivo", L"diretorio",
+                L"reproduzir_tons", L"arquivos_separados", L"subpasta", L"monitorar", L"monitor_dispositivo", L"ao_terminar", L"comando", L"duracao", L"arquivo", L"diretorio",
                 L"idioma", L"iniciar_minimizado", L"minimizar_bandeja", L"sempre_no_topo",
                 L"multiplas_instancias", L"buffer",
                 L"verificar_atualizacoes", L"iniciar_com_windows", L"contagem_regressiva",
@@ -352,6 +354,8 @@ std::vector<SourceEntry> ConfigManager::GetSources() const {
     const Section* file_section = Find(L"ARQUIVOS");
     // And the address of each stream URL, likewise: [URLS] 3 = https://...
     const Section* url_section = Find(L"URLS");
+    // And the name of each device: [DISPOSITIVOS] 1 = Microphone (USB Audio)
+    const Section* device_section = Find(L"DISPOSITIVOS");
     int index = 0;
     auto fx_of = [&](int i) {
         const std::wstring* v = fx_section ? Lookup(fx_section->items, std::to_wstring(i)) : nullptr;
@@ -460,6 +464,10 @@ std::vector<SourceEntry> ConfigManager::GetSources() const {
             if (vend && vend != tokens[2].c_str()) e.volume = v;
         }
         e.fx = fx_of(index);
+        if (e.type == L"device" && device_section) {
+            const std::wstring* key = Lookup(device_section->items, std::to_wstring(index));
+            if (key) e.key = Trim(*key);
+        }
         result.push_back(e);
     }
     if (result.empty()) result.push_back(SourceEntry{L"device", 0, L"", 1.0, FxSettings()});
@@ -492,6 +500,11 @@ void ConfigManager::SetSources(const std::vector<Source>& sources) {
     for (size_t i = 0; i < sources.size(); ++i)
         if (sources[i].type == L"file")
             file_section.items.emplace_back(std::to_wstring(i + 1), sources[i].name);
+    Section& device_section = Ensure(L"DISPOSITIVOS");
+    device_section.items.clear();
+    for (size_t i = 0; i < sources.size(); ++i)
+        if (sources[i].type == L"device" && !sources[i].key.empty())
+            device_section.items.emplace_back(std::to_wstring(i + 1), sources[i].key);
     Section& url_section = Ensure(L"URLS");
     url_section.items.clear();
     for (size_t i = 0; i < sources.size(); ++i)
@@ -541,5 +554,8 @@ void ConfigManager::SetSchedules(const std::vector<Schedule>& schedules) {
 bool SameSource(const Source& a, const Source& b) {
     if (a.type != b.type) return false;
     if (a.type == L"exe" || a.type == L"file" || a.type == L"url") return ToLower(a.name) == ToLower(b.name);
+    // A device not there has no number yet: its name tells it.
+    if (a.type == L"device" && (a.id == DEVICE_ABSENT || b.id == DEVICE_ABSENT))
+        return !a.key.empty() && a.key == b.key;
     return a.id == b.id;
 }

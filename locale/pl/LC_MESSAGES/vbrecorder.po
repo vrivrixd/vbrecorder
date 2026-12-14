@@ -1228,3 +1228,21 @@ msgstr "Wykrywaj w miksie"
 
 msgid "Detectar por Fonte"
 msgstr "Wykrywaj dla każdego źródła"
+
+msgid "Executar comando"
+msgstr "Uruchom polecenie"
+
+msgid "Coman&do a Executar:"
+msgstr "Polecenie do uruchomienia (&B):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "Nie wpisano żadnego polecenia w polu Polecenie do uruchomienia."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Nie można uruchomić polecenia \"{comando}\":\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} nie jest uruchomiony. Otwórz program, aby go przetestować."
+
+msgid "Não foi possível testar este processo."
+msgstr "Nie można przetestować tego procesu."

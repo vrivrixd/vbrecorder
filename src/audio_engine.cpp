@@ -189,6 +189,7 @@ struct AudioEngine::Input : public CaptureSink {
     double lateness_avg = 0;
     bool started = false;
     std::vector<float> scratch;
+    std::vector<float> listen_buf;  // background audio as it is, for Play While Recording
     std::vector<float> zeros;
 
     // Used only by the pump.
@@ -450,11 +451,20 @@ struct AudioEngine::Input : public CaptureSink {
             scratch.resize((size_t)n * chans);
             if (player) player->Read(scratch.data(), n);
             else net->Read(scratch.data(), n);
+            // "Play While Recording" alone plays the file or the radio as it
+            // is, with only its volume and balance: the equalizer, effects
+            // and side chain are heard only by monitoring the recording.
+            const bool raw = src.listen && !engine->monitoring_;
+            if (raw) listen_buf.assign(scratch.begin(), scratch.end());
             if (chain) chain->Process(scratch.data(), n);
             float vol = muted ? 0.0f : volume.load();
-            if (vol != 1.0f)
+            if (vol != 1.0f) {
                 for (float& v : scratch) v *= vol;
+                if (raw)
+                    for (float& v : listen_buf) v *= vol;
+            }
             Balance(scratch.data(), n);
+            if (raw) Balance(listen_buf.data(), n);
             // A stream URL is live, so its sound counts as sound; background
             // audio is not.
             if (net) {
@@ -464,7 +474,7 @@ struct AudioEngine::Input : public CaptureSink {
             }
             Sidechain(scratch.data(), n, TailSeconds());
             PushLocked(scratch.data(), n);
-            Listen(scratch.data(), n, src.listen || engine->monitoring_);
+            Listen(raw ? listen_buf.data() : scratch.data(), n, src.listen || engine->monitoring_);
             want -= n;
         }
     }
@@ -675,6 +685,27 @@ std::vector<std::pair<int, std::wstring>> AudioEngine::GetInputDevices() {
     return devices;
 }
 
+std::wstring AudioEngine::InputDeviceKey(int idx) {
+    BASS_DEVICEINFO info;
+    if (idx < 0 || !b_.RecordGetDeviceInfo((DWORD)idx, &info) || !info.name) return std::wstring();
+    std::wstring name = Widen(info.name);
+    if (info.flags & BASS_DEVICE_LOOPBACK) name += L" (Loopback)";
+    return name;
+}
+
+int AudioEngine::FindInputDevice(const std::wstring& key, int prefer) {
+    if (key.empty()) return -1;
+    // Asking for the list also makes BASS look at the devices again.
+    BASS_DEVICEINFO info;
+    int found = -1;
+    for (DWORD i = 0; b_.RecordGetDeviceInfo(i, &info); ++i) {
+        if (!(info.flags & BASS_DEVICE_ENABLED) || InputDeviceKey((int)i) != key) continue;
+        if ((int)i == prefer) return prefer;
+        if (found < 0) found = (int)i;
+    }
+    return found;
+}
+
 std::vector<std::pair<int, std::wstring>> AudioEngine::GetOutputDevices() {
     std::vector<std::pair<int, std::wstring>> devices;
     BASS_DEVICEINFO info;
@@ -758,24 +789,71 @@ std::vector<DWORD> AudioEngine::WmaBitrates(int sample_rate, int chans, int bits
 BOOL CALLBACK AudioEngine::MonitorProc(DWORD, const void* buffer, DWORD length, void* user) {
     EnterCallbackAudioThread();
     AudioEngine* self = static_cast<AudioEngine*>(user);
-    DWORD stream = self->monitor_stream_.load();
-    if (!stream || !buffer || length == 0) return TRUE;
-    FxChain* chain = self->monitor_chain_.get();
+    if (!buffer || length == 0) return TRUE;
+    self->FeedMonitor(static_cast<const float*>(buffer), (DWORD)(length / sizeof(float) / 2));
+    return TRUE;
+}
+
+void AudioEngine::FeedMonitor(const float* data, DWORD frames) {
+    DWORD stream = monitor_stream_.load();
+    if (!stream || frames == 0) return;
+    FxChain* chain = monitor_chain_.get();
     // The test sounds like the recording: captured in two channels, as the
     // sources are, with the same channel picked, equalizer and noise remover;
     // then in one channel if the recording is mono.
-    size_t samples = length / sizeof(float);
-    DWORD frames = (DWORD)(samples / 2);
-    std::vector<float>& buf = self->monitor_buf_;
-    buf.assign(static_cast<const float*>(buffer), static_cast<const float*>(buffer) + frames * 2);
+    std::vector<float>& buf = monitor_buf_;
+    buf.assign(data, data + (size_t)frames * 2);
     if (chain) chain->Process(buf.data(), frames);
-    if (self->monitor_chans_ == 1) {
+    if (monitor_chans_ == 1) {
         for (DWORD f = 0; f < frames; ++f) buf[f] = 0.5f * (buf[f * 2] + buf[f * 2 + 1]);
-        self->b_.StreamPutData(stream, buf.data(), frames * sizeof(float));
+        b_.StreamPutData(stream, buf.data(), frames * sizeof(float));
     } else {
-        self->b_.StreamPutData(stream, buf.data(), frames * 2 * sizeof(float));
+        b_.StreamPutData(stream, buf.data(), frames * 2 * sizeof(float));
     }
-    return TRUE;
+}
+
+/* Passes the audio of the process being tested on to the test. */
+struct AudioEngine::TestSink : CaptureSink {
+    AudioEngine* engine;
+    explicit TestSink(AudioEngine* e) : engine(e) {}
+    void OnAudio(const float* data, DWORD samples, bool, LONGLONG) override {
+        engine->FeedMonitor(data, samples / ProcessLoopbackCapture::CHANNELS);
+    }
+};
+
+bool AudioEngine::StartProcessTest(DWORD pid, double volume, int channels, const FxSettings& fx) {
+    StopMonitor();
+    if (!ProcessLoopbackAvailable()) return false;
+    // The capture always comes at 48000 Hz in two channels.
+    const int rate = ProcessLoopbackCapture::RATE;
+    monitor_volume_ = volume;
+    monitor_rate_ = rate;
+    monitor_chans_ = channels == 1 ? 1 : 2;
+    monitor_asked_rate_ = rate;
+    monitor_asked_chans_ = monitor_chans_;
+    monitor_chain_ = std::make_unique<FxChain>(b_, rate, 2);
+    monitor_chain_->SetMonoOutput(monitor_chans_ == 1);
+    FxSettings no_noise = fx;
+    no_noise.noise.on = false;  // only for audio devices
+    monitor_chain_->Apply(no_noise);
+    DWORD stream = b_.StreamCreate(rate, monitor_chans_, BASS_SAMPLE_FLOAT, STREAMPROC_PUSH, nullptr);
+    if (!stream) {
+        monitor_chain_.reset();
+        return false;
+    }
+    b_.ChannelSetAttribute(stream, BASS_ATTRIB_BUFFER, TEST_BUFFER);
+    monitor_stream_ = stream;
+    SetMonitorVolume(volume);
+    SetMonitorPan(monitor_pan_);
+    monitor_sink_ = std::make_unique<TestSink>(this);
+    monitor_cap_ = std::make_unique<ProcessLoopbackCapture>(pid, rec_buffer_ms_);
+    monitor_cap_->SetSink(monitor_sink_.get());
+    if (!monitor_cap_->Start() || !monitor_cap_->WaitReady(3000)) {
+        StopMonitor();
+        return false;
+    }
+    b_.ChannelPlay(stream, FALSE);
+    return true;
 }
 
 bool AudioEngine::StartMonitor(int dev_idx, double volume, int sample_rate, int channels,
@@ -892,6 +970,13 @@ void AudioEngine::SetMonitorFx(const FxSettings& fx) {
         if (monitor_chain_) monitor_chain_->Apply(fx);
         return;
     }
+    if (monitor_cap_) {
+        // A process: no noise remover, and the rate never changes.
+        FxSettings no_noise = fx;
+        no_noise.noise.on = false;
+        if (monitor_chain_) monitor_chain_->Apply(no_noise);
+        return;
+    }
     if (!monitor_rec_ || !monitor_chain_) return;
     // Turning the noise remover on or off may change the capture rate: the
     // test starts again, which takes only a moment.
@@ -912,6 +997,12 @@ void AudioEngine::StopMonitor() {
     if (monitor_rec_) {
         b_.ChannelStop(monitor_rec_);
         monitor_rec_ = 0;
+    }
+    if (monitor_cap_) {
+        monitor_cap_->SetSink(nullptr);
+        monitor_cap_->Stop();
+        monitor_cap_.reset();
+        monitor_sink_.reset();
     }
     DWORD stream = monitor_stream_.exchange(0);
     if (stream) {
@@ -1290,6 +1381,13 @@ int AudioEngine::DeviceRate(const Source& src) const {
 }
 
 bool AudioEngine::StartDevice(Input* in, bool play) {
+    // Found by its name, wherever it is now; not there, it is waited for.
+    if (!in->src.key.empty()) {
+        int idx = FindInputDevice(in->src.key, in->src.id);
+        if (idx < 0) return false;
+        in->src.id = idx;
+    }
+    if (in->src.id < 0) return false;
     InitDevice(in->src.id);
     b_.RecordSetDevice(in->src.id);
     DWORD flags = BASS_SAMPLE_FLOAT | (play ? 0 : BASS_RECORD_PAUSE);
@@ -1478,6 +1576,12 @@ bool AudioEngine::PlaceSource(const Source& src, double now, int* error) {
     Place(in, out, now);
     if (in->is_device) {
         if (!StartDevice(in, true)) {
+            // Unplugged: it is in the recording, silent, and the watchdog
+            // brings it in when it comes back.
+            if (!in->src.key.empty() && FindInputDevice(in->src.key) < 0) {
+                inputs_.push_back(std::move(made));
+                return true;
+            }
             *error = b_.ErrorGetCode();
             DropInput(in);
             return false;
@@ -1940,6 +2044,11 @@ void AudioEngine::SetStandby(const std::vector<Source>& sources, int sample_rate
         if (!made) continue;
         Input* in = made.get();
         if (in->is_device && !StartDevice(in, true)) {
+            // Unplugged, it waits here too, so it is captured once back.
+            if (!in->src.key.empty() && FindInputDevice(in->src.key) < 0) {
+                inputs_.push_back(std::move(made));
+                continue;
+            }
             StopCapture(in);
             b_.StreamFree(in->push);
             continue;
@@ -2276,7 +2385,8 @@ void AudioEngine::Watchdog(double wall) {
                 b_.ChannelStop(in->rec);
                 in->rec = 0;
             }
-            if (!StartDevice(in, true)) {
+            if (!StartDevice(in, true) && in->src.id >= 0 &&
+                (in->src.key.empty() || FindInputDevice(in->src.key, in->src.id) == in->src.id)) {
                 // The device may have to be opened again from scratch.
                 b_.RecordSetDevice(in->src.id);
                 b_.RecordFree();

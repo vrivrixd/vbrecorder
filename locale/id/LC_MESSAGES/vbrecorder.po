@@ -1221,3 +1221,21 @@ msgstr "Deteksi di Campuran"
 
 msgid "Detectar por Fonte"
 msgstr "Deteksi per Sumber"
+
+msgid "Executar comando"
+msgstr "Jalankan perintah"
+
+msgid "Coman&do a Executar:"
+msgstr "Perintah &yang Dijalankan:"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "Tidak ada perintah yang diketik di Perintah yang Dijalankan."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Tidak dapat menjalankan perintah \"{comando}\":\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} tidak sedang berjalan. Buka programnya untuk mengujinya."
+
+msgid "Não foi possível testar este processo."
+msgstr "Tidak dapat menguji proses ini."

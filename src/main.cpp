@@ -81,6 +81,7 @@ enum {
     IDC_RENAME,
     IDC_SUBFOLDER,
     IDC_AFTER,
+    IDC_AFTER_COMMAND,
     IDC_MONITOR,
     IDC_MONITOR_DEVICE,
 };
@@ -124,8 +125,10 @@ const UINT WM_AFTER_RECORDING = WM_APP + 5;  // wParam: the AfterAction to do
 
 /* What the program does once a recording ends. In the order of the list;
    the ones the computer cannot do are left out of it. */
-enum AfterAction { AFTER_NOTHING, AFTER_CLOSE, AFTER_HIBERNATE, AFTER_SLEEP, AFTER_SHUTDOWN, AFTER_RESTART };
-const wchar_t* const AFTER_KEYS[] = {L"nada", L"fechar", L"hibernar", L"suspender", L"desligar", L"reiniciar"};
+// The values are saved by key; the list shows them in its own order.
+enum AfterAction { AFTER_NOTHING, AFTER_CLOSE, AFTER_HIBERNATE, AFTER_SLEEP, AFTER_SHUTDOWN, AFTER_RESTART, AFTER_COMMAND };
+const wchar_t* const AFTER_KEYS[] = {L"nada",     L"fechar",    L"hibernar", L"suspender",
+                                     L"desligar", L"reiniciar", L"comando"};
 const UINT_PTR TIMER_PLAY = 1;
 const UINT_PTR TIMER_COUNTDOWN = 2;
 const UINT_PTR TIMER_DURATION = 3;
@@ -243,6 +246,10 @@ private:
     void SetupUi();
     void Retranslate();
     void RefreshDeviceNames();
+    /* The name shown for a device, from its name in Windows. */
+    std::wstring DeviceDisplayName(const std::wstring& key);
+    /* Devices that came back take their current number. */
+    void ResolveDevices();
     void RefreshList();
     void Layout();
 
@@ -321,6 +328,11 @@ private:
     int AfterAction();
     void SetAfterAction(int action);
     void DoAfterRecording(int action);
+    /* "Command to Run" is there only with "Run Command" chosen. */
+    void ShowAfterCommand();
+    /* Runs what was typed, as the Run box of Windows would: a program, a
+       folder, a file, an address. False, with the error, if it could not. */
+    bool RunCommand(const std::wstring& command, DWORD* error);
     void FromTray(void (MainFrame::*open)());
     bool FocusTrayDialog();
     void AddButtonItem(HMENU menu, UINT id, HWND button);
@@ -362,6 +374,7 @@ private:
     HWND chk_monitor_, lbl_monitor_device_, cmb_monitor_device_;
     std::vector<int> monitor_devices_;  // the BASS number of each item; -1 the default one
     HWND lbl_after_, cmb_after_;
+    HWND lbl_command_ = nullptr, txt_command_ = nullptr;
     std::vector<int> after_actions_;  // the AfterAction of each item of the list
     // The folder of its own the recording goes into, with "Record in a
     // Subfolder"; empty when it has none. last_folder_ is the one of the
@@ -481,7 +494,12 @@ INT_PTR MainFrame::Handle(UINT msg, WPARAM wp, LPARAM lp) {
             if ((id == IDC_FORMAT || id == IDC_RATE || id == IDC_CHANNELS || id == IDC_BITS) &&
                 code == CBN_SELCHANGE)
                 OnFormatChange();
-            if (id == IDC_AFTER && code == CBN_SELCHANGE) SaveSettings();
+            if (id == IDC_AFTER && code == CBN_SELCHANGE) {
+                ShowAfterCommand();
+                Layout();
+                SaveSettings();
+            }
+            if (id == IDC_AFTER_COMMAND && code == EN_KILLFOCUS) SaveSettings();
             if (id == IDC_MONITOR_DEVICE && code == CBN_SELCHANGE) {
                 ApplyMonitoring();
                 SaveSettings();
@@ -713,6 +731,15 @@ void MainFrame::SetupUi() {
         hb->Add(cmb_after_, 1, ui::EXPAND, 0);
         vbox->Add(std::move(hb), 0, ui::ALL | ui::EXPAND, S(5));
     }
+    // With "Run Command": what to run, as in the Run box of Windows.
+    lbl_command_ = Add(WC_STATICW, 0, 0);
+    txt_command_ = Add(WC_EDITW, EDIT, IDC_AFTER_COMMAND, WS_EX_CLIENTEDGE);
+    {
+        auto hb = HBox();
+        hb->Add(lbl_command_, 0, ui::CENTER_V | ui::RIGHT, S(5));
+        hb->Add(txt_command_, 1, ui::EXPAND, 0);
+        vbox->Add(std::move(hb), 0, ui::ALL | ui::EXPAND, S(5));
+    }
 
     lbl_filename_ = Add(WC_STATICW, 0, 0);
     txt_filename_ = Add(WC_EDITW, EDIT, IDC_FILENAME, WS_EX_CLIENTEDGE);
@@ -790,6 +817,7 @@ void MainFrame::Retranslate() {
     FillMonitorDevices();
     ui::SetText(btn_rename_, tr("Renomear &Gravação"));
     ui::SetText(lbl_after_, tr("Ao Termi&nar a Gravação:"));
+    ui::SetText(lbl_command_, tr("Coman&do a Executar:"));
     FillAfterList();
     ui::SetText(chk_tones_, tr("Reprodu&zir tons ao iniciar ou parar gravação"));
 
@@ -804,6 +832,23 @@ void MainFrame::Retranslate() {
 
 /* Renames the sources that are devices, in case the language changed: the
    name of the default device is translated. */
+std::wstring MainFrame::DeviceDisplayName(const std::wstring& key) {
+    return key == L"Default" ? tr("Dispositivo de Entrada Padrão") : key;
+}
+
+/* The devices by their names: one that came back gets its number again,
+   one that went away keeps the number it had (BASS keeps it for it). */
+void MainFrame::ResolveDevices() {
+    for (auto& src : sources_) {
+        if (src.type != L"device" || src.key.empty()) continue;
+        int idx = audio.FindInputDevice(src.key, src.id);
+        if (idx >= 0) {
+            src.id = idx;
+            src.name = DeviceDisplayName(src.key);
+        }
+    }
+}
+
 void MainFrame::RefreshDeviceNames() {
     if (sources_.empty()) return;
     std::map<int, std::wstring> names;
@@ -989,6 +1034,7 @@ std::wstring MainFrame::ChannelsValue() {
 }
 
 void MainFrame::OnAddSource() {
+    ResolveDevices();
     AddSourceDialog dlg(audio, sources_, nullptr, [this] { return OutputFormat(); });
     int result = dlg.ShowModal(DialogParent());
     audio.StopMonitor();
@@ -1017,6 +1063,7 @@ bool MainFrame::AddToRecording(const Source& src) {
 }
 
 void MainFrame::OnEditSource() {
+    ResolveDevices();
     int sel = ListView_GetNextItem(lst_fontes_, -1, LVNI_SELECTED);
     if (sel == -1 || ListView_GetNextItem(lst_fontes_, sel, LVNI_SELECTED) != -1) return;
     Source src = sources_[sel];
@@ -1387,9 +1434,11 @@ void MainFrame::LoadSettings() {
     }
     {
         int action = AFTER_NOTHING;
-        for (int a = 0; a <= AFTER_RESTART; ++a)
+        for (int a = 0; a <= AFTER_COMMAND; ++a)
             if (config.Get(L"ao_terminar") == AFTER_KEYS[a]) action = a;
+        SetWindowTextW(txt_command_, config.Get(L"comando").c_str());
         SetAfterAction(action);
+        Layout();
     }
     SetWindowTextW(txt_filename_, config.Get(L"arquivo").c_str());
     SetWindowTextW(txt_duration_, config.Get(L"duracao").c_str());
@@ -1400,11 +1449,25 @@ void MainFrame::LoadSettings() {
     for (auto& entry : config.GetSources()) {
         size_t before = sources_.size();
         if (entry.type == L"device") {
+            // By its name in Windows; settings from before have only the
+            // number, and take the name from it.
+            int idx = entry.key.empty() ? entry.id : audio.FindInputDevice(entry.key, entry.id);
+            bool found = false;
             for (auto& d : all_devices) {
-                if (d.first != entry.id) continue;
-                sources_.push_back(Source{L"device", entry.id, d.second, entry.volume, entry.fx});
-                audio.InitDevice(entry.id);
+                if (d.first != idx) continue;
+                Source s{L"device", idx, d.second, entry.volume, entry.fx};
+                s.key = audio.InputDeviceKey(idx);
+                sources_.push_back(s);
+                audio.InitDevice(idx);
+                found = true;
                 break;
+            }
+            if (!found && !entry.key.empty()) {
+                // Unplugged for now: the source stays, and is recorded once
+                // the device is back.
+                Source s{L"device", DEVICE_ABSENT, DeviceDisplayName(entry.key), entry.volume, entry.fx};
+                s.key = entry.key;
+                sources_.push_back(s);
             }
         } else if (entry.type == L"exe") {
             // Kept even with the program closed: it is recorded whenever it runs.
@@ -1459,6 +1522,7 @@ void MainFrame::SaveSettings() {
         config.SetConfig(L"monitor_dispositivo", sel > 0 && sel < (int)items.size() ? items[sel] : L"");
     }
     config.SetConfig(L"ao_terminar", AFTER_KEYS[AfterAction()]);
+    config.SetConfig(L"comando", Trim(ui::GetText(txt_command_)));
     config.SetConfig(L"arquivo", ui::GetText(txt_filename_));
     config.SetConfig(L"duracao", Trim(ui::GetText(txt_duration_)));
     config.SetConfig(L"diretorio", ui::GetText(txt_dir_));
@@ -1524,6 +1588,7 @@ LONGLONG MainFrame::PrerollFrom() {
 
 void MainFrame::UpdateStandby() {
     if (audio.is_recording()) return;
+    ResolveDevices();
     double seconds = (double)config.GetPreroll();
     // Monitoring needs the sources captured even without pre-recording.
     if (seconds <= 0 && Checked(chk_monitor_)) seconds = 0.5;
@@ -2159,6 +2224,7 @@ void MainFrame::FillAfterList() {
     };
     add(AFTER_NOTHING, tr("Não fazer nada"));
     add(AFTER_CLOSE, tr("Fechar o programa"));
+    add(AFTER_COMMAND, tr("Executar comando"));
     if (hibernate) add(AFTER_HIBERNATE, tr("Hibernar"));
     if (sleep) add(AFTER_SLEEP, tr("Suspender"));
     add(AFTER_SHUTDOWN, tr("Desligar"));
@@ -2177,6 +2243,62 @@ void MainFrame::SetAfterAction(int action) {
     for (size_t i = 0; i < after_actions_.size(); ++i)
         if (after_actions_[i] == action) sel = (int)i;
     SendMessageW(cmb_after_, CB_SETCURSEL, sel, 0);
+    ShowAfterCommand();
+}
+
+void MainFrame::ShowAfterCommand() {
+    if (!txt_command_) return;  // the window is still being built
+    const bool on = AfterAction() == AFTER_COMMAND;
+    ui::Show(lbl_command_, on);
+    ui::Show(txt_command_, on);
+}
+
+bool MainFrame::RunCommand(const std::wstring& typed, DWORD* error) {
+    *error = ERROR_FILE_NOT_FOUND;
+    std::wstring command = Trim(typed);
+    if (command.empty()) return false;
+    {
+        // %USERPROFILE% and the like, as in the Run box.
+        wchar_t expanded[4096];
+        DWORD n = ExpandEnvironmentStringsW(command.c_str(), expanded, 4096);
+        if (n > 0 && n <= 4096) command = expanded;
+    }
+    // What to open, and what goes to it: the whole text if it is a file or
+    // folder that exists (spaces and all); else a quoted name, or the
+    // longest start that exists, or the first word (notepad, control...).
+    std::wstring file = command, params;
+    auto exists = [](const std::wstring& p) { return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES; };
+    if (!exists(command)) {
+        if (command[0] == L'"') {
+            size_t end = command.find(L'"', 1);
+            file = command.substr(1, end == std::wstring::npos ? std::wstring::npos : end - 1);
+            params = end == std::wstring::npos ? L"" : Trim(command.substr(end + 1));
+        } else {
+            size_t split = command.find(L' ');
+            for (size_t i = command.rfind(L' '); i != std::wstring::npos && i > 0; i = command.rfind(L' ', i - 1))
+                if (exists(command.substr(0, i))) {
+                    split = i;
+                    break;
+                }
+            if (split != std::wstring::npos) {
+                file = command.substr(0, split);
+                params = Trim(command.substr(split + 1));
+            }
+        }
+    }
+    // It starts in the user's folder, as from the Run box.
+    wchar_t home[MAX_PATH] = L"";
+    GetEnvironmentVariableW(L"USERPROFILE", home, MAX_PATH);
+    SHELLEXECUTEINFOW info = {sizeof(info)};
+    info.fMask = SEE_MASK_FLAG_NO_UI | SEE_MASK_NOASYNC;
+    info.hwnd = hwnd_;
+    info.lpFile = file.c_str();
+    info.lpParameters = params.empty() ? nullptr : params.c_str();
+    info.lpDirectory = home[0] ? home : nullptr;
+    info.nShow = SW_SHOWNORMAL;
+    if (ShellExecuteExW(&info)) return true;
+    *error = GetLastError();
+    return false;
 }
 
 /* The recording ended: the program closes, or the computer hibernates,
@@ -2191,6 +2313,20 @@ void MainFrame::DoAfterRecording(int action) {
     SaveSettings();
     if (action == AFTER_CLOSE) {
         OnClose();
+        return;
+    }
+    if (action == AFTER_COMMAND) {
+        ShowAfterCommand();
+        Layout();
+        std::wstring command = Trim(ui::GetText(txt_command_));
+        DWORD error = 0;
+        if (command.empty()) {
+            Warn(tr("Nenhum comando foi digitado em Comando a Executar."), tr("Erro"), MB_ICONERROR);
+        } else if (!RunCommand(command, &error)) {
+            Warn(Format(tr("Não foi possível executar o comando \"{comando}\":\n{erro}"),
+                        {{L"comando", command}, {L"erro", WinErrorText(error)}}),
+                 tr("Erro"), MB_ICONERROR);
+        }
         return;
     }
     // Shutting down, restarting and sleeping need this right of the user.
@@ -2523,8 +2659,9 @@ void MainFrame::OnTrayCommand(UINT cmd) {
         SetSourceEnabled(i, !sources_[i].fx.enabled);
         return;
     }
-    if (cmd >= MENU_AFTER && cmd <= MENU_AFTER + AFTER_RESTART) {
+    if (cmd >= MENU_AFTER && cmd <= MENU_AFTER + AFTER_COMMAND) {
         SetAfterAction((int)cmd - MENU_AFTER);
+        Layout();
         SaveSettings();
         return;
     }

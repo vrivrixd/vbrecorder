@@ -1227,3 +1227,21 @@ msgstr "Обнаруживать в миксе"
 
 msgid "Detectar por Fonte"
 msgstr "Обнаруживать по источникам"
+
+msgid "Executar comando"
+msgstr "Выполнить команду"
+
+msgid "Coman&do a Executar:"
+msgstr "&Команда для выполнения:"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "В поле «Команда для выполнения» не введена команда."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Не удалось выполнить команду \"{comando}\":\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} не запущена. Откройте программу, чтобы проверить её."
+
+msgid "Não foi possível testar este processo."
+msgstr "Не удалось проверить этот процесс."

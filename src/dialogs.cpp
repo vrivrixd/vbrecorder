@@ -1004,7 +1004,11 @@ bool AddSourceDialog::OnCommand(int id, int code, HWND) {
             if (code == BN_CLICKED) OnBrowseBackground(id == IDC_AS_FOLDER_BROWSE);
             return true;
         case IDC_AS_EXE_NAME:
-            if (code == EN_CHANGE) UpdateOkState();
+            if (code == EN_CHANGE) {
+                StopTest();
+                UpdateOkState();
+                UpdateTestState();
+            }
             return true;
         case IDC_AS_URL_TEXT:
             if (code == EN_CHANGE) {
@@ -1188,6 +1192,7 @@ void AddSourceDialog::OnBrowsePlaylist() {
 }
 
 void AddSourceDialog::OnRefresh() {
+    StopTest();
     // The selected process stays selected if it is still running.
     int sel = (int)SendMessageW(cmb_, CB_GETCURSEL, 0, 0);
     int pid = sel >= 0 && sel < (int)process_items_.size() ? std::get<1>(process_items_[sel]) : -1;
@@ -1210,7 +1215,10 @@ int AddSourceDialog::SelectedDevice() const {
 
 void AddSourceDialog::UpdateTestState() {
     // While recording, the test would compete with the recording for the device.
-    bool can = SelectedDevice() >= 0 || (filter_ == 4 && !StreamUrl().empty());
+    int sel = (int)SendMessageW(cmb_, CB_GETCURSEL, 0, 0);
+    bool process = filter_ == 1 && current_items_ == &process_items_ && sel >= 0 && sel < (int)process_items_.size();
+    bool can = SelectedDevice() >= 0 || process || (filter_ == 2 && !Trim(ui::GetText(txt_exe_)).empty()) ||
+               (filter_ == 4 && !StreamUrl().empty());
     EnableWindow(btn_test_, can && !audio_.is_recording());
 }
 
@@ -1229,6 +1237,38 @@ void AddSourceDialog::OnTest() {
         audio_.SetMonitorPan(Pan());
         audio_.StartUrlTest(url, Volume(), fmt.second, fx_,
                             [self](int err) { PostMessageW(self, WM_URL_TEST, (WPARAM)err, 0); });
+        testing_ = true;
+        ui::SetText(btn_test_, tr("&Parar"));
+        return;
+    }
+    if (filter_ == 1 || filter_ == 2) {
+        // A process is heard as it goes into the recording, over its own
+        // sound, which keeps playing. An executable is tested in the
+        // process of it that is running.
+        DWORD pid = 0;
+        if (filter_ == 1) {
+            int sel = (int)SendMessageW(cmb_, CB_GETCURSEL, 0, 0);
+            if (sel < 0 || sel >= (int)process_items_.size()) return;
+            pid = (DWORD)std::get<1>(process_items_[sel]);
+        } else {
+            std::wstring name = BaseName(Trim(ui::GetText(txt_exe_)));
+            if (name.empty()) return;
+            if (name.size() < 4 || ToLower(name.substr(name.size() - 4)) != L".exe") name += L".exe";
+            std::vector<DWORD> running = FindMainProcesses(name);
+            if (running.empty()) {
+                ui::MsgBox(hwnd_,
+                           Format(tr("{nome} não está em execução. Abra o programa para testá-lo."),
+                                  {{L"nome", name}}),
+                           tr("Erro"), MB_ICONERROR | MB_OK);
+                return;
+            }
+            pid = running[0];
+        }
+        audio_.SetMonitorPan(Pan());
+        if (!audio_.StartProcessTest(pid, Volume(), fmt.second, fx_)) {
+            ui::MsgBox(hwnd_, tr("Não foi possível testar este processo."), tr("Erro"), MB_ICONERROR | MB_OK);
+            return;
+        }
         testing_ = true;
         ui::SetText(btn_test_, tr("&Parar"));
         return;
@@ -1470,6 +1510,8 @@ void AddSourceDialog::OnOk() {
     selected.pan = Pan();
     selected.fx = fx_;
     if (selected.type != L"device") selected.fx.noise.on = false;
+    // A device is found again by its name in Windows.
+    if (selected.type == L"device") selected.key = audio_.InputDeviceKey(selected.id);
     has_selected = true;
     EndModal(IDOK);
 }

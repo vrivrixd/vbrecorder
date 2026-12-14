@@ -1233,3 +1233,21 @@ msgstr "Zaznavaj v mešanici"
 
 msgid "Detectar por Fonte"
 msgstr "Zaznavaj po virih"
+
+msgid "Executar comando"
+msgstr "Zaženi ukaz"
+
+msgid "Coman&do a Executar:"
+msgstr "U&kaz za zagon:"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "V polje Ukaz za zagon ni bil vpisan noben ukaz."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Ukaza \"{comando}\" ni bilo mogoče zagnati:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} se ne izvaja. Odprite program, da ga preizkusite."
+
+msgid "Não foi possível testar este processo."
+msgstr "Tega procesa ni bilo mogoče preizkusiti."

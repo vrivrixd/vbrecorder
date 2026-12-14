@@ -1216,3 +1216,21 @@ msgstr "믹스에서 감지"
 
 msgid "Detectar por Fonte"
 msgstr "소스별로 감지"
+
+msgid "Executar comando"
+msgstr "명령 실행"
+
+msgid "Coman&do a Executar:"
+msgstr "실행할 명령(&B):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "실행할 명령에 입력된 명령이 없습니다."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "명령 \"{comando}\"을(를) 실행할 수 없습니다:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome}이(가) 실행 중이 아닙니다. 테스트하려면 프로그램을 여세요."
+
+msgid "Não foi possível testar este processo."
+msgstr "이 프로세스를 테스트할 수 없습니다."

@@ -1225,3 +1225,21 @@ msgstr "Im Mix erkennen"
 
 msgid "Detectar por Fonte"
 msgstr "Pro Quelle erkennen"
+
+msgid "Executar comando"
+msgstr "Befehl ausführen"
+
+msgid "Coman&do a Executar:"
+msgstr "Aus&zuführender Befehl:"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "Unter „Auszuführender Befehl“ wurde kein Befehl eingegeben."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Der Befehl \"{comando}\" konnte nicht ausgeführt werden:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} läuft nicht. Öffnen Sie das Programm, um es zu testen."
+
+msgid "Não foi possível testar este processo."
+msgstr "Dieser Prozess konnte nicht getestet werden."

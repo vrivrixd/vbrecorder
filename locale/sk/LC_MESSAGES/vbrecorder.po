@@ -1227,3 +1227,21 @@ msgstr "Detegovať v mixe"
 
 msgid "Detectar por Fonte"
 msgstr "Detegovať podľa zdroja"
+
+msgid "Executar comando"
+msgstr "Spustiť príkaz"
+
+msgid "Coman&do a Executar:"
+msgstr "Príkaz na spustenie (&B):"
+
+msgid "Nenhum comando foi digitado em Comando a Executar."
+msgstr "Do poľa Príkaz na spustenie nebol zadaný žiadny príkaz."
+
+msgid "Não foi possível executar o comando \"{comando}\":\n{erro}"
+msgstr "Príkaz \"{comando}\" sa nepodarilo spustiť:\n{erro}"
+
+msgid "{nome} não está em execução. Abra o programa para testá-lo."
+msgstr "{nome} nie je spustený. Otvorte program, aby ste ho mohli otestovať."
+
+msgid "Não foi possível testar este processo."
+msgstr "Tento proces sa nepodarilo otestovať."
