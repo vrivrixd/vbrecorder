@@ -197,6 +197,19 @@ void FxChain::Apply(const FxSettings& fx) {
         conv_wet_ = Clamp(At(conv, 1) / 100, 0, 2);
         conv_on_ = conv_.Ready();
     }
+
+    // 3D sound, in stereo only.
+    const EffectSettings& space = fx.effects[FX_3D];
+    spatial_on_ = space.on && chans_ == 2 && !mono_output_;
+    if (spatial_on_) {
+        if (!spatial_) spatial_ = std::make_unique<Spatializer>(rate_);
+        spatial_->Set(Clamp(At(space, 0), -180, 180), Clamp(At(space, 1), -40, 90), Clamp(At(space, 2), 1, 20),
+                      At(space, 3) > 0.5f, Clamp(At(space, 4), -60, 60));
+        spatial_on_ = spatial_->Ready();
+    } else {
+        // Turned on again, it starts afresh.
+        spatial_.reset();
+    }
 }
 
 void FxChain::Convolve(float* data, DWORD frames) {
@@ -251,10 +264,15 @@ void FxChain::Process(float* data, DWORD frames) {
         for (size_t i = 0; i < n; ++i) data[i] *= preamp_;
     }
     RunStage(pre_, data, frames);
+    // 3D sound before the delay and the reverbs: they are the place around
+    // the sound, and longer, so their echoes come from all around and not
+    // from the point. It takes the source as one sound by itself, so mono is
+    // already done; mono afterwards would undo it.
+    if (spatial_on_) spatial_->Process(data, frames);
     if (delay_on_) Delay(data, frames);
     if (reverb_) Reverb(data, frames);
     if (conv_on_) Convolve(data, frames);
-    if (!stereo_ && chans_ > 1) {
+    if (!stereo_ && chans_ > 1 && !spatial_on_) {
         // Mono: every channel gets the average of all of them, so the source
         // keeps its number of channels and the mixer does not change.
         for (DWORD f = 0; f < frames; ++f) {

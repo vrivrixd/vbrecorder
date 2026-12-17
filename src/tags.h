@@ -68,6 +68,16 @@ const wchar_t* TagKey(int field);
 const wchar_t* TagDefault(int field);
 
 std::wstring ExpandTags(const std::wstring& text, const TagContext& ctx);
+
+/* A variable of a field other than the tags, or one whose value there is
+   another: ($time, 14-30) in a file name, where ":" cannot go. */
+using VariableValues = std::vector<std::pair<std::wstring, std::wstring>>;
+/* The variables of the tags plus these, which win over them. Only known
+   variables change, in any case; the rest of the text stays as it is. */
+std::wstring ExpandVariables(const std::wstring& text, const TagContext& ctx, const VariableValues& extra);
+/* For a file or folder name: the tags' variables with the time as 14-30;
+   $name and $part, not known yet, stay as they are. */
+std::wstring ExpandPathVariables(const std::wstring& text, const SYSTEMTIME& when);
 TagValues ExpandTags(const TagValues& raw, const TagContext& ctx);
 
 /* The encoder options for these tags: LAME (mp3), oggenc (ogg), opusenc

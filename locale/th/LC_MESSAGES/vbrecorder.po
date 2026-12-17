@@ -1187,7 +1187,7 @@ msgstr "เริ่มไฟล์ถัดไปก่อน(&N):"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "เฟดตอนจบไฟล์(&T):"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "เฟดตอนเริ่มไฟล์(&B):"
 
 msgid "Mo&nitorar Gravação"
@@ -1237,3 +1237,75 @@ msgstr "{nome} ไม่ได้ทำงานอยู่ เปิดโป�
 
 msgid "Não foi possível testar este processo."
 msgstr "ไม่สามารถทดสอบกระบวนการนี้"
+
+msgid "Monitorar Gravação:"
+msgstr "มอนิเตอร์การบันทึก:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "ไม่สามารถเปิด SoundFont:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "หากต้องการเล่นไฟล์ MIDI ให้เลือก SoundFont ใน SoundFont สำหรับ MIDI"
+
+msgid "Procurar SoundFon&t..."
+msgstr "เรียกดู SoundFont(&M)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "SoundFont สำหรับ MIDI(&T):"
+
+msgid "SoundFont para MIDI"
+msgstr "SoundFont สำหรับ MIDI"
+
+msgid "SoundFonts"
+msgstr "ไฟล์ SoundFont"
+
+msgid "Som 3D"
+msgstr "เสียง 3 มิติ"
+
+msgid "Direção:"
+msgstr "ทิศทาง:"
+
+msgid "Altura:"
+msgstr "ความสูง:"
+
+msgid "Distância:"
+msgstr "ระยะทาง:"
+
+msgid "&Girar"
+msgstr "หมุน(&T)"
+
+msgid "Velocidade do Giro:"
+msgstr "ความเร็วการหมุน:"
+
+msgid "Frente"
+msgstr "ด้านหน้า"
+
+msgid "Direita"
+msgstr "ด้านขวา"
+
+msgid "Esquerda"
+msgstr "ด้านซ้าย"
+
+msgid "Atrás"
+msgstr "ด้านหลัง"
+
+msgid "Acima"
+msgstr "ด้านบน"
+
+msgid "Abaixo"
+msgstr "ด้านล่าง"
+
+msgid "Longe"
+msgstr "ไกล"
+
+msgid "Girando Devagar"
+msgstr "หมุนช้า"
+
+msgid "Girando Rápido"
+msgstr "หมุนเร็ว"
+
+msgid "Girando ao Contrário"
+msgstr "หมุนย้อนกลับ"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "โหลด SoundFont ลงหน่วยความจำล่วงหน้า(&J)"

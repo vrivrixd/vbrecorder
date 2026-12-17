@@ -132,6 +132,26 @@ const std::vector<EffectDef>& Defs() {
              {L"water", "Água", {90, -40, 50, 1, 2, 1}},
              {L"airplane", "Avião", {30, 40, 50, 1, 10, 5}},
          }},
+        // The source around the head, for headphones. No position leaves the
+        // sound as it is, so it starts in front.
+        {L"som3d", "Som 3D",
+         {{"Direção:", -180, 180, 0, L"\u00B0", false, 1, 15},
+          {"Altura:", -40, 90, 0, L"\u00B0", false, 1, 10},
+          {"Distância:", 1, 20, 1, L" m", false, 0.5f, 2},
+          {"&Girar", 0, 1, 0, L"", true, 1, 1},
+          {"Velocidade do Giro:", -60, 60, 0, L" rpm", false, 1, 5}},
+         {
+             {L"front", "Frente", {0, 0, 1, 0, 10}},
+             {L"right", "Direita", {90, 0, 1, 0, 10}},
+             {L"left", "Esquerda", {-90, 0, 1, 0, 10}},
+             {L"behind", "Atrás", {180, 0, 1, 0, 10}},
+             {L"above", "Acima", {0, 90, 1, 0, 10}},
+             {L"below", "Abaixo", {0, -40, 1, 0, 10}},
+             {L"far", "Longe", {0, 0, 8, 0, 10}},
+             {L"turn_slow", "Girando Devagar", {0, 0, 1, 1, 6}},
+             {L"turn_fast", "Girando Rápido", {0, 0, 1, 1, 30}},
+             {L"turn_back", "Girando ao Contrário", {0, 0, 1, 1, -10}},
+         }},
         {L"delay", "Delay",
          {{"Tempo:", 1, 2000, 0, L" ms", false, 1, 50},
           {"Realimentação:", -95, 95, 0, L"%", false, 1, 5},
@@ -355,6 +375,8 @@ std::wstring FxSettings::Serialize() const {
     if (!enabled) parts.push_back(L"desativada=1");
     if (xfade_ahead > 0 || xfade_out > 0 || xfade_in > 0)
         parts.push_back(L"crossfade=" + Num(xfade_ahead) + L"|" + Num(xfade_out) + L"|" + Num(xfade_in));
+    if (!soundfont.empty()) parts.push_back(L"soundfont=" + Escape(soundfont));
+    if (soundfont_preload) parts.push_back(L"precarregar=1");
     if (!sidechain.IsDefault()) {
         std::wstring s = L"cadeia=" + std::to_wstring(sidechain.role) + L"|";
         for (int i = 0; i < SC_PARAMS; ++i) s += (i ? L"/" : L"") + Num(sidechain.values[i]);
@@ -394,6 +416,10 @@ FxSettings FxSettings::Parse(const std::wstring& text) {
             fx.xfade_ahead = Clamp(ToFloat(fields[0], 0), 0, XFADE_MAX);
             fx.xfade_out = Clamp(ToFloat(fields[1], 0), 0, XFADE_MAX);
             fx.xfade_in = Clamp(ToFloat(fields[2], 0), 0, XFADE_MAX);
+        } else if (name == L"precarregar") {
+            fx.soundfont_preload = fields[0] == L"1";
+        } else if (name == L"soundfont") {
+            fx.soundfont = Unescape(part.substr(eqpos + 1));
         } else if (name == L"canal") {
             int c = _wtoi(fields[0].c_str());
             fx.channel = c == CHANNEL_LEFT || c == CHANNEL_RIGHT ? c : CHANNEL_BOTH;

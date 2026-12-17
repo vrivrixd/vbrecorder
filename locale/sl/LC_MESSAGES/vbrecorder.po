@@ -1201,7 +1201,7 @@ msgstr "Nasl&ednjo datoteko začni prej:"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "P&ojemanje na koncu datoteke:"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "Naraščan&je na začetku datoteke:"
 
 msgid "Mo&nitorar Gravação"
@@ -1251,3 +1251,75 @@ msgstr "{nome} se ne izvaja. Odprite program, da ga preizkusite."
 
 msgid "Não foi possível testar este processo."
 msgstr "Tega procesa ni bilo mogoče preizkusiti."
+
+msgid "Monitorar Gravação:"
+msgstr "Spremljaj snemanje:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "SoundFonta ni bilo mogoče odpreti:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "Za predvajanje datotek MIDI izberite SoundFont v polju SoundFont za MIDI."
+
+msgid "Procurar SoundFon&t..."
+msgstr "Pre&brskaj SoundFont..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "SoundFont &za MIDI:"
+
+msgid "SoundFont para MIDI"
+msgstr "SoundFont za MIDI"
+
+msgid "SoundFonts"
+msgstr "Datoteke SoundFont"
+
+msgid "Som 3D"
+msgstr "Prostorski zvok 3D"
+
+msgid "Direção:"
+msgstr "Smer:"
+
+msgid "Altura:"
+msgstr "Višina:"
+
+msgid "Distância:"
+msgstr "Razdalja:"
+
+msgid "&Girar"
+msgstr "Vr&ti"
+
+msgid "Velocidade do Giro:"
+msgstr "Hitrost vrtenja:"
+
+msgid "Frente"
+msgstr "Spredaj"
+
+msgid "Direita"
+msgstr "Desno"
+
+msgid "Esquerda"
+msgstr "Levo"
+
+msgid "Atrás"
+msgstr "Zadaj"
+
+msgid "Acima"
+msgstr "Zgoraj"
+
+msgid "Abaixo"
+msgstr "Spodaj"
+
+msgid "Longe"
+msgstr "Daleč"
+
+msgid "Girando Devagar"
+msgstr "Počasno vrtenje"
+
+msgid "Girando Rápido"
+msgstr "Hitro vrtenje"
+
+msgid "Girando ao Contrário"
+msgstr "Vrtenje v nasprotno smer"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "Vnaprej naloži So&undFont v pomnilnik"

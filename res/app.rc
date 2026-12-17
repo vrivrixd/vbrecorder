@@ -1,8 +1,8 @@
 // VB Recorder - executable resources: manifest and version information.
 #include <windows.h>
 
-#define VB_VERSION_NUM 1,5,5,0
-#define VB_VERSION_STR "1.5.5.0"
+#define VB_VERSION_NUM 1,5,6,0
+#define VB_VERSION_STR "1.5.6.0"
 
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
 
@@ -34,3 +34,6 @@ BEGIN
         VALUE "Translation", 0x0416, 1200
     END
 END
+
+// The responses of the 3D sound effect: tools/make_hrtf.py.
+HRTF_KEMAR RCDATA "hrtf_kemar.bin"

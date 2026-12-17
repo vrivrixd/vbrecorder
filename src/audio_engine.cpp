@@ -555,6 +555,8 @@ bool AudioEngine::LoadDlls() {
     if (!bass || !enc || !mp3 || !ogg || !flac || !mix || !opus) return false;
     // WMA only. Without it the program still records the other formats.
     HMODULE wma = load(L"basswma.dll");
+    // MIDI in the background audio only.
+    HMODULE midi = load(L"bassmidi.dll");
     // The equalizer. Without it the program still records; only the
     // equalizer does nothing.
     if (HMODULE fx = load(L"bass_fx.dll")) {
@@ -617,6 +619,14 @@ bool AudioEngine::LoadDlls() {
         get(wma, "BASS_WMA_EncodeOpenFile", b_.WmaEncodeOpenFile, false);
         get(wma, "BASS_WMA_EncodeClose", b_.WmaEncodeClose, false);
         get(wma, "BASS_WMA_EncodeSetTag", b_.WmaEncodeSetTag, false);
+    }
+    if (midi) {
+        get(midi, "BASS_MIDI_StreamCreateFile", b_.MidiStreamCreateFile, false);
+        get(midi, "BASS_MIDI_FontInit", b_.MidiFontInit, false);
+        get(midi, "BASS_MIDI_FontFree", b_.MidiFontFree, false);
+        get(midi, "BASS_MIDI_StreamSetFonts", b_.MidiStreamSetFonts, false);
+        get(midi, "BASS_MIDI_StreamGetFonts", b_.MidiStreamGetFonts, false);
+        get(midi, "BASS_MIDI_FontLoad", b_.MidiFontLoad, false);
     }
     get(mix, "BASS_Mixer_StreamCreate", b_.MixerStreamCreate);
     get(mix, "BASS_Mixer_StreamAddChannel", b_.MixerStreamAddChannel);
@@ -1332,6 +1342,7 @@ std::unique_ptr<AudioEngine::Input> AudioEngine::MakeInput(const Source& src, in
         in->chans = 2;  // as every source, so a channel can be picked
         in->player = std::make_unique<BackgroundPlayer>(b_, src.name, src.loop, src.shuffle,
                                                         src.subfolders, in->rate, in->chans);
+        in->player->SetSoundFont(src.fx.soundfont);
         auto place = background_places_.find(ToLower(src.name));
         const BackgroundPlayer::Place* from =
             resuming_ && place != background_places_.end() ? &place->second : nullptr;
@@ -1930,6 +1941,7 @@ void AudioEngine::SetSourceFx(const Source& src) {
                 in->player->SetSubfolders(src.subfolders);
                 in->player->SetLoop(src.loop);
                 in->player->SetCrossfade(src.fx.xfade_ahead, src.fx.xfade_out, src.fx.xfade_in);
+                in->player->SetSoundFont(src.fx.soundfont);
             }
         }
     }

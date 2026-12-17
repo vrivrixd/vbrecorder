@@ -1193,7 +1193,7 @@ msgstr "Sonraki &Dosyayı Erken Başlat:"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "D&osya Sonunda Azalma:"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "Dosya &Başında Yükselme:"
 
 msgid "Mo&nitorar Gravação"
@@ -1243,3 +1243,75 @@ msgstr "{nome} çalışmıyor. Test etmek için programı açın."
 
 msgid "Não foi possível testar este processo."
 msgstr "Bu işlem test edilemedi."
+
+msgid "Monitorar Gravação:"
+msgstr "Kaydı İzle:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "SoundFont açılamadı:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "MIDI dosyalarını çalmak için MIDI için SoundFont alanında bir SoundFont seçin."
+
+msgid "Procurar SoundFon&t..."
+msgstr "So&undFont Gözat..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "&MIDI için SoundFont:"
+
+msgid "SoundFont para MIDI"
+msgstr "MIDI için SoundFont"
+
+msgid "SoundFonts"
+msgstr "SoundFont dosyaları"
+
+msgid "Som 3D"
+msgstr "3B Ses"
+
+msgid "Direção:"
+msgstr "Yön:"
+
+msgid "Altura:"
+msgstr "Yükseklik:"
+
+msgid "Distância:"
+msgstr "Uzaklık:"
+
+msgid "&Girar"
+msgstr "&Döndür"
+
+msgid "Velocidade do Giro:"
+msgstr "Dönüş Hızı:"
+
+msgid "Frente"
+msgstr "Önde"
+
+msgid "Direita"
+msgstr "Sağda"
+
+msgid "Esquerda"
+msgstr "Solda"
+
+msgid "Atrás"
+msgstr "Arkada"
+
+msgid "Acima"
+msgstr "Yukarıda"
+
+msgid "Abaixo"
+msgstr "Aşağıda"
+
+msgid "Longe"
+msgstr "Uzakta"
+
+msgid "Girando Devagar"
+msgstr "Yavaş Dönen"
+
+msgid "Girando Rápido"
+msgstr "Hızlı Dönen"
+
+msgid "Girando ao Contrário"
+msgstr "Ters Dönen"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "SoundFont'u b&elleğe önceden yükle"

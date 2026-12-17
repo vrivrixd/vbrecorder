@@ -211,6 +211,9 @@ private:
     void OnRefresh();
     void OnBrowseExe();
     void OnBrowseBackground(bool folder);
+    void OnBrowseSoundFont();
+    /* The soundfont typed, without the quotes of "Copy as path". */
+    std::wstring SoundFontPath() const;
     std::wstring BackgroundPath() const;
     void OnBrowsePlaylist();
     /* The stream URL typed, or the path of a playlist, without quotes. */
@@ -249,7 +252,8 @@ private:
     const std::vector<SourceItem>* current_items_ = nullptr;
     HWND rb_exe_ = nullptr, lbl_src_ = nullptr, lbl_exe_ = nullptr, txt_exe_ = nullptr;
     HWND rb_file_ = nullptr, lbl_file_ = nullptr, txt_file_ = nullptr, btn_file_browse_ = nullptr,
-         btn_folder_browse_ = nullptr, chk_loop_ = nullptr, chk_shuffle_ = nullptr,
+         btn_folder_browse_ = nullptr, lbl_soundfont_ = nullptr, txt_soundfont_ = nullptr,
+         btn_soundfont_browse_ = nullptr, chk_preload_ = nullptr, chk_loop_ = nullptr, chk_shuffle_ = nullptr,
          chk_subfolders_ = nullptr, chk_listen_ = nullptr;
     // The delay of the source, and the crossfade of a background audio.
     HWND lbl_delay_ = nullptr, txt_delay_ = nullptr, spin_delay_ = nullptr;

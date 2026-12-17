@@ -192,7 +192,7 @@ void ConfigManager::Load() {
         Section& s = Ensure(L"KEYS");
         s.items = {{L"gravar", L""},     {L"pausar", L""},  {L"parar", L""},
                    {L"reproduzir", L""}, {L"renomear", L""}, {L"excluir", L""}, {L"abrir_pasta", L""},
-                   {L"mostrar", L""}, {L"fechar", L""}};
+                   {L"monitorar", L""}, {L"mostrar", L""}, {L"fechar", L""}};
     }
 }
 
@@ -215,7 +215,7 @@ void ConfigManager::Save() {
                 L"verificar_atualizacoes", L"iniciar_com_windows", L"contagem_regressiva",
                 L"pre_gravacao", L"pre_gravacao_separada", L"dividir"});
     sort_items(Ensure(L"KEYS").items, {L"gravar", L"pausar", L"parar", L"reproduzir", L"renomear", L"excluir",
-                                       L"abrir_pasta", L"mostrar", L"fechar"});
+                                       L"abrir_pasta", L"monitorar", L"mostrar", L"fechar"});
 
     std::wstring text;
     for (auto& s : sections_) {

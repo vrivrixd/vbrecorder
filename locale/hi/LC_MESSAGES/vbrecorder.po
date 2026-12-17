@@ -1194,7 +1194,7 @@ msgstr "अगली फ़ाइल पहले शुरू करें(&N):
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "फ़ाइल के अंत में फ़ेड(&T):"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "फ़ाइल की शुरुआत में फ़ेड(&B):"
 
 msgid "Mo&nitorar Gravação"
@@ -1244,3 +1244,75 @@ msgstr "{nome} नहीं चल रहा है। इसे जाँचन
 
 msgid "Não foi possível testar este processo."
 msgstr "इस प्रोसेस की जाँच नहीं की जा सकी।"
+
+msgid "Monitorar Gravação:"
+msgstr "रिकॉर्डिंग मॉनिटर करें:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "SoundFont नहीं खोला जा सका:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "MIDI फ़ाइलें चलाने के लिए, MIDI के लिए SoundFont में एक SoundFont चुनें।"
+
+msgid "Procurar SoundFon&t..."
+msgstr "SoundFont ब्राउज़ करें(&M)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "MIDI के लिए SoundFont(&T):"
+
+msgid "SoundFont para MIDI"
+msgstr "MIDI के लिए SoundFont"
+
+msgid "SoundFonts"
+msgstr "SoundFont फ़ाइलें"
+
+msgid "Som 3D"
+msgstr "3D ध्वनि"
+
+msgid "Direção:"
+msgstr "दिशा:"
+
+msgid "Altura:"
+msgstr "ऊँचाई:"
+
+msgid "Distância:"
+msgstr "दूरी:"
+
+msgid "&Girar"
+msgstr "घुमाएँ(&T)"
+
+msgid "Velocidade do Giro:"
+msgstr "घूमने की गति:"
+
+msgid "Frente"
+msgstr "सामने"
+
+msgid "Direita"
+msgstr "दाएँ"
+
+msgid "Esquerda"
+msgstr "बाएँ"
+
+msgid "Atrás"
+msgstr "पीछे"
+
+msgid "Acima"
+msgstr "ऊपर"
+
+msgid "Abaixo"
+msgstr "नीचे"
+
+msgid "Longe"
+msgstr "दूर"
+
+msgid "Girando Devagar"
+msgstr "धीरे घूमना"
+
+msgid "Girando Rápido"
+msgstr "तेज़ घूमना"
+
+msgid "Girando ao Contrário"
+msgstr "उल्टा घूमना"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "SoundFont को पहले से मेमोरी में लोड करें(&J)"

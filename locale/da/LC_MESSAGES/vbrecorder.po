@@ -1192,8 +1192,8 @@ msgstr "Start &den næste fil før:"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "Udtoning &ved filens slutning:"
 
-msgid "Fade ao Co&meçar o Arquivo:"
-msgstr "Ind&toning ved filens start:"
+msgid "Fade ao Começar o Ar&quivo:"
+msgstr "Indtoning &ved filens start:"
 
 msgid "Mo&nitorar Gravação"
 msgstr "Overvåg optagelse&n"
@@ -1242,3 +1242,75 @@ msgstr "{nome} kører ikke. Åbn programmet for at teste det."
 
 msgid "Não foi possível testar este processo."
 msgstr "Denne proces kunne ikke testes."
+
+msgid "Monitorar Gravação:"
+msgstr "Overvåg optagelsen:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "SoundFont kunne ikke åbnes:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "For at afspille MIDI-filer skal du vælge en SoundFont i SoundFont til MIDI."
+
+msgid "Procurar SoundFon&t..."
+msgstr "Gennemse SoundFont (&H)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "Sou&ndFont til MIDI:"
+
+msgid "SoundFont para MIDI"
+msgstr "SoundFont til MIDI"
+
+msgid "SoundFonts"
+msgstr "SoundFont-filer"
+
+msgid "Som 3D"
+msgstr "3D-lyd"
+
+msgid "Direção:"
+msgstr "Retning:"
+
+msgid "Altura:"
+msgstr "Højde:"
+
+msgid "Distância:"
+msgstr "Afstand:"
+
+msgid "&Girar"
+msgstr "&Drej rundt"
+
+msgid "Velocidade do Giro:"
+msgstr "Drejehastighed:"
+
+msgid "Frente"
+msgstr "Foran"
+
+msgid "Direita"
+msgstr "Højre"
+
+msgid "Esquerda"
+msgstr "Venstre"
+
+msgid "Atrás"
+msgstr "Bagved"
+
+msgid "Acima"
+msgstr "Over"
+
+msgid "Abaixo"
+msgstr "Under"
+
+msgid "Longe"
+msgstr "Langt væk"
+
+msgid "Girando Devagar"
+msgstr "Drejer langsomt"
+
+msgid "Girando Rápido"
+msgstr "Drejer hurtigt"
+
+msgid "Girando ao Contrário"
+msgstr "Drejer modsat"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "Forudindlæs SoundFon&t i hukommelsen"

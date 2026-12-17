@@ -1195,7 +1195,7 @@ msgstr "Начинать &следующий файл раньше:"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "Зат&ухание в конце файла:"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "Нарастание в на&чале файла:"
 
 msgid "Mo&nitorar Gravação"
@@ -1245,3 +1245,75 @@ msgstr "{nome} не запущена. Откройте программу, чт�
 
 msgid "Não foi possível testar este processo."
 msgstr "Не удалось проверить этот процесс."
+
+msgid "Monitorar Gravação:"
+msgstr "Прослушивать запись:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "Не удалось открыть SoundFont:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "Чтобы воспроизводить файлы MIDI, выберите SoundFont в поле «SoundFont для MIDI»."
+
+msgid "Procurar SoundFon&t..."
+msgstr "О&бзор SoundFont..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "SoundFont &для MIDI:"
+
+msgid "SoundFont para MIDI"
+msgstr "SoundFont для MIDI"
+
+msgid "SoundFonts"
+msgstr "Файлы SoundFont"
+
+msgid "Som 3D"
+msgstr "Объёмный звук 3D"
+
+msgid "Direção:"
+msgstr "Направление:"
+
+msgid "Altura:"
+msgstr "Высота:"
+
+msgid "Distância:"
+msgstr "Расстояние:"
+
+msgid "&Girar"
+msgstr "&Вращать"
+
+msgid "Velocidade do Giro:"
+msgstr "Скорость вращения:"
+
+msgid "Frente"
+msgstr "Спереди"
+
+msgid "Direita"
+msgstr "Справа"
+
+msgid "Esquerda"
+msgstr "Слева"
+
+msgid "Atrás"
+msgstr "Сзади"
+
+msgid "Acima"
+msgstr "Сверху"
+
+msgid "Abaixo"
+msgstr "Снизу"
+
+msgid "Longe"
+msgstr "Далеко"
+
+msgid "Girando Devagar"
+msgstr "Медленное вращение"
+
+msgid "Girando Rápido"
+msgstr "Быстрое вращение"
+
+msgid "Girando ao Contrário"
+msgstr "Обратное вращение"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "&Предварительно загружать SoundFont в память"

@@ -1192,8 +1192,8 @@ msgstr "Komenci la sekvan dosieron pli &frue:"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "M&alfortiĝo ĉe la fino de la dosiero:"
 
-msgid "Fade ao Co&meçar o Arquivo:"
-msgstr "Plifor&tiĝo ĉe la komenco de la dosiero:"
+msgid "Fade ao Começar o Ar&quivo:"
+msgstr "&Plifortiĝo ĉe la komenco de la dosiero:"
 
 msgid "Mo&nitorar Gravação"
 msgstr "Aŭskulti la registradon (&Q)"
@@ -1242,3 +1242,75 @@ msgstr "{nome} ne funkcias. Malfermu la programon por testi ĝin."
 
 msgid "Não foi possível testar este processo."
 msgstr "Ne eblis testi ĉi tiun procezon."
+
+msgid "Monitorar Gravação:"
+msgstr "Aŭskulti la registradon:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "Ne eblis malfermi la SoundFont:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "Por ludi MIDI-dosierojn, elektu SoundFont en SoundFont por MIDI."
+
+msgid "Procurar SoundFon&t..."
+msgstr "Foliumi SoundFont (&H)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "SoundFont &por MIDI:"
+
+msgid "SoundFont para MIDI"
+msgstr "SoundFont por MIDI"
+
+msgid "SoundFonts"
+msgstr "SoundFont-dosieroj"
+
+msgid "Som 3D"
+msgstr "3D-sono"
+
+msgid "Direção:"
+msgstr "Direkto:"
+
+msgid "Altura:"
+msgstr "Alteco:"
+
+msgid "Distância:"
+msgstr "Distanco:"
+
+msgid "&Girar"
+msgstr "&Turniĝi"
+
+msgid "Velocidade do Giro:"
+msgstr "Rapido de turniĝo:"
+
+msgid "Frente"
+msgstr "Antaŭe"
+
+msgid "Direita"
+msgstr "Dekstre"
+
+msgid "Esquerda"
+msgstr "Maldekstre"
+
+msgid "Atrás"
+msgstr "Malantaŭe"
+
+msgid "Acima"
+msgstr "Supre"
+
+msgid "Abaixo"
+msgstr "Malsupre"
+
+msgid "Longe"
+msgstr "Malproksime"
+
+msgid "Girando Devagar"
+msgstr "Turniĝas malrapide"
+
+msgid "Girando Rápido"
+msgstr "Turniĝas rapide"
+
+msgid "Girando ao Contrário"
+msgstr "Turniĝas inverse"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "An&taŭŝargi la SoundFont en la memoron"

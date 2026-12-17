@@ -40,6 +40,7 @@
 #include "install.h"
 #include "m4a_writer.h"
 #include "process_audio.h"
+#include "soundfont.h"
 #include "ui.h"
 #include "updater.h"
 #include "util.h"
@@ -86,7 +87,7 @@ enum {
     IDC_MONITOR_DEVICE,
 };
 
-enum { HK_REC = 1, HK_PAUSE, HK_STOP, HK_PLAY, HK_RENAME, HK_DELETE, HK_OPEN_DIR, HK_SHOW, HK_EXIT };
+enum { HK_REC = 1, HK_PAUSE, HK_STOP, HK_PLAY, HK_RENAME, HK_DELETE, HK_OPEN_DIR, HK_SHOW, HK_EXIT, HK_MONITOR };
 
 enum {
     MENU_RECORD = 2001,
@@ -274,6 +275,7 @@ private:
     void OnFormatChange();
     int BitsValue();
     void LoadSettings();
+    void PreloadSoundFonts();
     void SaveSettings();
     void OnRecordToggle();
     /* from: the moment it starts at (QueryPerformanceCounter), captured
@@ -333,6 +335,8 @@ private:
     /* Runs what was typed, as the Run box of Windows would: a program, a
        folder, a file, an address. False, with the error, if it could not. */
     bool RunCommand(const std::wstring& command, DWORD* error);
+    std::wstring ExpandCommand(const std::wstring& text);
+    SYSTEMTIME recording_started_ = {};  // for the variables of the command
     void FromTray(void (MainFrame::*open)());
     bool FocusTrayDialog();
     void AddButtonItem(HMENU menu, UINT id, HWND button);
@@ -980,8 +984,9 @@ bool MainFrame::OnCharHook(const MSG& msg) {
 }
 
 void MainFrame::RegisterAllHotkeys() {
-    for (int id = HK_REC; id <= HK_EXIT; ++id) UnregisterHotKey(hwnd_, id);
+    for (int id = HK_REC; id <= HK_MONITOR; ++id) UnregisterHotKey(hwnd_, id);
     const std::pair<int, const wchar_t*> keys_map[] = {
+        {HK_MONITOR, L"monitorar"},
         {HK_REC, L"gravar"}, {HK_PAUSE, L"pausar"}, {HK_STOP, L"parar"},
         {HK_PLAY, L"reproduzir"}, {HK_RENAME, L"renomear"}, {HK_DELETE, L"excluir"}, {HK_OPEN_DIR, L"abrir_pasta"},
         {HK_SHOW, L"mostrar"}, {HK_EXIT, L"fechar"}};
@@ -995,6 +1000,13 @@ void MainFrame::RegisterAllHotkeys() {
 void MainFrame::OnHotkey(int id) {
     // During the countdown, or waiting for sound, only stopping does
     // something: it cancels it.
+    if (id == HK_MONITOR) {
+        // As from the tray, at any moment.
+        SetChecked(chk_monitor_, !Checked(chk_monitor_));
+        ApplyMonitoring();
+        SaveSettings();
+        return;
+    }
     if (Waiting()) {
         if (id == HK_STOP) OnRecordToggle();
         else if (id == HK_SHOW) ShowMain();
@@ -1493,6 +1505,7 @@ void MainFrame::LoadSettings() {
             sources_.back().listen = entry.listen;
         }
     }
+    PreloadSoundFonts();
     schedules_ = config.GetSchedules();
     for (auto& s : schedules_) s.id = next_schedule_id_++;
     SetTimer(hwnd_, TIMER_SCHEDULE, 1000, nullptr);
@@ -1529,6 +1542,16 @@ void MainFrame::SaveSettings() {
     config.SetSources(sources_);
     config.SetSchedules(schedules_);
     config.Save();
+    PreloadSoundFonts();
+}
+
+/* The soundfonts of the background audio that asks for it are read whole,
+   in the background, as soon as the source is there. */
+void MainFrame::PreloadSoundFonts() {
+    std::vector<std::wstring> paths;
+    for (auto& s : sources_)
+        if (s.type == L"file" && s.fx.soundfont_preload && !s.fx.soundfont.empty()) paths.push_back(s.fx.soundfont);
+    soundfonts::SetPreloaded(audio.Bass(), paths);
 }
 
 void MainFrame::OnRecordToggle() {
@@ -1687,7 +1710,9 @@ bool MainFrame::StartRecordingNow(bool tone, LONGLONG from) {
     std::wstring out_dir = CurrentOutputDir();
     if (!DirExists(out_dir)) MakeDirs(out_dir);
     std::wstring ext = ui::ComboValue(cmb_format_);
-    std::wstring filename = Trim(ui::GetText(txt_filename_));
+    SYSTEMTIME started;
+    GetLocalTime(&started);
+    std::wstring filename = Trim(ExpandPathVariables(Trim(ui::GetText(txt_filename_)), started));
     if (filename.empty()) {
         SYSTEMTIME st;
         GetLocalTime(&st);
@@ -1727,6 +1752,7 @@ bool MainFrame::StartRecordingNow(bool tone, LONGLONG from) {
                                    sources_, Checked(chk_separate_),
                                    _wtoi(ui::ComboValue(cmb_flac_level_).c_str()), &err, from);
     if (ok) {
+        recording_started_ = started;
         RecordingStarted();
         return true;
     }
@@ -1910,7 +1936,10 @@ void MainFrame::OnBrowse() {
 /* Folder in use: the one in the edit field, or the default if it is empty:
    next to the portable program, or in Documents for the installed one. */
 std::wstring MainFrame::CurrentOutputDir() {
-    std::wstring dir = Trim(ui::GetText(txt_dir_));
+    // Variables ($year\$month...) take the values of now.
+    SYSTEMTIME now;
+    GetLocalTime(&now);
+    std::wstring dir = Trim(ExpandPathVariables(Trim(ui::GetText(txt_dir_)), now));
     if (!dir.empty()) return dir;
     return IsInstalled() ? InstalledRecordingsDir() : JoinPath(CurrentDir(), tr("Gravações"));
 }
@@ -2099,7 +2128,7 @@ bool MainFrame::OnClose() {
     SaveSettings();
     audio.Cleanup();
     RemoveTrayIcon();
-    for (int id = HK_REC; id <= HK_EXIT; ++id) UnregisterHotKey(hwnd_, id);
+    for (int id = HK_REC; id <= HK_MONITOR; ++id) UnregisterHotKey(hwnd_, id);
     DestroyWindow(hwnd_);
     PostQuitMessage(0);
     return true;
@@ -2253,6 +2282,29 @@ void MainFrame::ShowAfterCommand() {
     ui::Show(txt_command_, on);
 }
 
+/* The variables of the command, from the first file of the recording (the
+   one with every source, or the first part): $path, $folder, $name,
+   $extension, plus those of the tags. */
+std::wstring MainFrame::ExpandCommand(const std::wstring& text) {
+    std::wstring path = last_recording_.empty() ? L"" : last_recording_.front();
+    std::wstring folder, name, ext;
+    if (!path.empty()) {
+        size_t slash = path.find_last_of(L"\\/");
+        folder = slash == std::wstring::npos ? L"" : path.substr(0, slash);
+        name = slash == std::wstring::npos ? path : path.substr(slash + 1);
+        size_t dot = name.rfind(L'.');
+        if (dot != std::wstring::npos) {
+            ext = name.substr(dot + 1);
+            name = name.substr(0, dot);
+        }
+    }
+    TagContext ctx;
+    ctx.name = name;
+    ctx.format = ext;
+    ctx.start = recording_started_;
+    return ExpandVariables(text, ctx, {{L"$path", path}, {L"$folder", folder}, {L"$extension", ext}});
+}
+
 bool MainFrame::RunCommand(const std::wstring& typed, DWORD* error) {
     *error = ERROR_FILE_NOT_FOUND;
     std::wstring command = Trim(typed);
@@ -2286,9 +2338,18 @@ bool MainFrame::RunCommand(const std::wstring& typed, DWORD* error) {
             }
         }
     }
-    // It starts in the user's folder, as from the Run box.
+    // It starts in the folder of the recording, so "$name.$extension" is
+    // found; without one, in the user's folder, as from the Run box.
     wchar_t home[MAX_PATH] = L"";
     GetEnvironmentVariableW(L"USERPROFILE", home, MAX_PATH);
+    if (!last_recording_.empty()) {
+        std::wstring dir = last_recording_.front();
+        size_t slash = dir.find_last_of(L"\\/");
+        if (slash != std::wstring::npos && slash < MAX_PATH) {
+            dir = dir.substr(0, slash);
+            if (DirExists(dir)) wcscpy_s(home, dir.c_str());
+        }
+    }
     SHELLEXECUTEINFOW info = {sizeof(info)};
     info.fMask = SEE_MASK_FLAG_NO_UI | SEE_MASK_NOASYNC;
     info.hwnd = hwnd_;
@@ -2318,7 +2379,7 @@ void MainFrame::DoAfterRecording(int action) {
     if (action == AFTER_COMMAND) {
         ShowAfterCommand();
         Layout();
-        std::wstring command = Trim(ui::GetText(txt_command_));
+        std::wstring command = Trim(ExpandCommand(ui::GetText(txt_command_)));
         DWORD error = 0;
         if (command.empty()) {
             Warn(tr("Nenhum comando foi digitado em Comando a Executar."), tr("Erro"), MB_ICONERROR);

@@ -1191,8 +1191,8 @@ msgstr "Aloita seuraava &tiedosto aiemmin:"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "Häiv&ytys tiedoston lopussa:"
 
-msgid "Fade ao Co&meçar o Arquivo:"
-msgstr "Häivytys tiedosto&n alussa:"
+msgid "Fade ao Começar o Ar&quivo:"
+msgstr "Häivytys &tiedoston alussa:"
 
 msgid "Mo&nitorar Gravação"
 msgstr "Kuuntele tallennusta (&G)"
@@ -1241,3 +1241,75 @@ msgstr "{nome} ei ole käynnissä. Avaa ohjelma testataksesi sitä."
 
 msgid "Não foi possível testar este processo."
 msgstr "Tätä prosessia ei voitu testata."
+
+msgid "Monitorar Gravação:"
+msgstr "Kuuntele tallennusta:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "SoundFontia ei voitu avata:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "Jos haluat toistaa MIDI-tiedostoja, valitse SoundFont kohdassa SoundFont MIDIlle."
+
+msgid "Procurar SoundFon&t..."
+msgstr "Selaa Sound&Fontia..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "SoundFont &MIDIlle:"
+
+msgid "SoundFont para MIDI"
+msgstr "SoundFont MIDIlle"
+
+msgid "SoundFonts"
+msgstr "SoundFontit"
+
+msgid "Som 3D"
+msgstr "3D-ääni"
+
+msgid "Direção:"
+msgstr "Suunta:"
+
+msgid "Altura:"
+msgstr "Korkeus:"
+
+msgid "Distância:"
+msgstr "Etäisyys:"
+
+msgid "&Girar"
+msgstr "P&yöritä"
+
+msgid "Velocidade do Giro:"
+msgstr "Pyörimisnopeus:"
+
+msgid "Frente"
+msgstr "Edessä"
+
+msgid "Direita"
+msgstr "Oikealla"
+
+msgid "Esquerda"
+msgstr "Vasemmalla"
+
+msgid "Atrás"
+msgstr "Takana"
+
+msgid "Acima"
+msgstr "Yläpuolella"
+
+msgid "Abaixo"
+msgstr "Alapuolella"
+
+msgid "Longe"
+msgstr "Kaukana"
+
+msgid "Girando Devagar"
+msgstr "Pyörii hitaasti"
+
+msgid "Girando Rápido"
+msgstr "Pyörii nopeasti"
+
+msgid "Girando ao Contrário"
+msgstr "Pyörii vastakkaiseen suuntaan"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "Lataa Sou&ndFont muistiin etukäteen"

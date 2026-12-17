@@ -74,6 +74,15 @@ const DWORD BASS_MIXER_NONSTOP = 0x20000;
 const DWORD BASS_MIXER_CHAN_DOWNMIX = 0x400000;
 const DWORD BASS_MIXER_CHAN_NORAMPIN = 0x800000;
 
+/* BASSMIDI, from bassmidi.h: MIDI files played with a soundfont. */
+const DWORD BASS_MIDI_DECAYEND = 0x1000;  // the notes ring out at the end
+const DWORD BASS_MIDI_FONT_MEM = 0x10000;  // the soundfont is in memory
+struct BASS_MIDI_FONT {
+    DWORD font;
+    int preset;  // -1: all
+    int bank;
+};
+
 struct BASS_DEVICEINFO {
     const char* name;
     const char* driver;
@@ -184,4 +193,12 @@ struct BassApi {
     DWORD(WINAPI* MixerStreamCreate)(DWORD, DWORD, DWORD);
     BOOL(WINAPI* MixerStreamAddChannel)(DWORD, DWORD, DWORD);
     BOOL(WINAPI* MixerChannelRemove)(DWORD);
+
+    // MIDI; missing if bassmidi.dll is not there.
+    DWORD(WINAPI* MidiStreamCreateFile)(BOOL, const void*, QWORD, QWORD, DWORD, DWORD);
+    DWORD(WINAPI* MidiFontInit)(const void*, DWORD);
+    BOOL(WINAPI* MidiFontFree)(DWORD);
+    BOOL(WINAPI* MidiStreamSetFonts)(DWORD, const void*, DWORD);
+    DWORD(WINAPI* MidiStreamGetFonts)(DWORD, void*, DWORD);
+    BOOL(WINAPI* MidiFontLoad)(DWORD, int, int);
 };

@@ -1184,7 +1184,7 @@ msgstr "다음 파일 미리 시작(&N):"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "파일 끝 페이드(&T):"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "파일 시작 페이드(&B):"
 
 msgid "Mo&nitorar Gravação"
@@ -1234,3 +1234,75 @@ msgstr "{nome}이(가) 실행 중이 아닙니다. 테스트하려면 프로그�
 
 msgid "Não foi possível testar este processo."
 msgstr "이 프로세스를 테스트할 수 없습니다."
+
+msgid "Monitorar Gravação:"
+msgstr "녹음 모니터링:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "SoundFont를 열 수 없습니다:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "MIDI 파일을 재생하려면 MIDI용 SoundFont에서 SoundFont를 선택하세요."
+
+msgid "Procurar SoundFon&t..."
+msgstr "SoundFont 찾아보기(&M)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "MIDI용 SoundFont(&T):"
+
+msgid "SoundFont para MIDI"
+msgstr "MIDI용 SoundFont"
+
+msgid "SoundFonts"
+msgstr "SoundFont"
+
+msgid "Som 3D"
+msgstr "3D 사운드"
+
+msgid "Direção:"
+msgstr "방향:"
+
+msgid "Altura:"
+msgstr "높이:"
+
+msgid "Distância:"
+msgstr "거리:"
+
+msgid "&Girar"
+msgstr "회전(&T)"
+
+msgid "Velocidade do Giro:"
+msgstr "회전 속도:"
+
+msgid "Frente"
+msgstr "앞"
+
+msgid "Direita"
+msgstr "오른쪽"
+
+msgid "Esquerda"
+msgstr "왼쪽"
+
+msgid "Atrás"
+msgstr "뒤"
+
+msgid "Acima"
+msgstr "위"
+
+msgid "Abaixo"
+msgstr "아래"
+
+msgid "Longe"
+msgstr "멀리"
+
+msgid "Girando Devagar"
+msgstr "천천히 회전"
+
+msgid "Girando Rápido"
+msgstr "빠르게 회전"
+
+msgid "Girando ao Contrário"
+msgstr "반대로 회전"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "SoundFont를 메모리에 미리 불러오기(&J)"

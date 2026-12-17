@@ -18,8 +18,9 @@
  * The processing of one source, in this order: the channel picked (both, or
  * the left or right one alone), the noise remover (RNNoise),
  * the equalizer, compressor, pitch shift, chorus and flanger (BASS_FX), the
- * delay (our own), the reverb (BASS_FX, with our own pre-delay), the
- * convolution reverb (our own), then mono, if the source is not stereo. The source's volume comes after.
+ * 3D sound, the delay (our own), the reverb (BASS_FX, with our own
+ * pre-delay), the convolution reverb (our own), then mono, if the source is
+ * not stereo and has no 3D sound. The source's volume comes after.
  *
  * The audio goes through as it is captured, in place and with the same
  * length, so the source keeps its place on the recording timeline. The
@@ -29,12 +30,14 @@
 
 #include <windows.h>
 
+#include <memory>
 #include <mutex>
 #include <vector>
 
 #include "bass_api.h"
 #include "convolver.h"
 #include "fx.h"
+#include "spatial.h"
 
 struct DenoiseState;
 
@@ -116,4 +119,9 @@ private:
     std::wstring conv_loaded_;  // file and pre-delay of the response in conv_
     Convolver conv_;
     std::vector<float> conv_out_;
+
+    // 3D sound: before the delay and the reverbs, which are the place around
+    // it. It mixes the source to one sound itself, so mono is skipped with it.
+    bool spatial_on_ = false;
+    std::unique_ptr<Spatializer> spatial_;
 };

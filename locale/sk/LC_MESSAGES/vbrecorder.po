@@ -1195,7 +1195,7 @@ msgstr "Sp&ustiť ďalší súbor skôr:"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "S&tlmenie na konci súboru:"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "Zosi&lnenie na začiatku súboru:"
 
 msgid "Mo&nitorar Gravação"
@@ -1245,3 +1245,75 @@ msgstr "{nome} nie je spustený. Otvorte program, aby ste ho mohli otestovať."
 
 msgid "Não foi possível testar este processo."
 msgstr "Tento proces sa nepodarilo otestovať."
+
+msgid "Monitorar Gravação:"
+msgstr "Sledovať nahrávanie:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "SoundFont sa nepodarilo otvoriť:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "Ak chcete prehrávať súbory MIDI, vyberte SoundFont v poli SoundFont pre MIDI."
+
+msgid "Procurar SoundFon&t..."
+msgstr "Prehľadávať SoundFont (&J)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "So&undFont pre MIDI:"
+
+msgid "SoundFont para MIDI"
+msgstr "SoundFont pre MIDI"
+
+msgid "SoundFonts"
+msgstr "Súbory SoundFont"
+
+msgid "Som 3D"
+msgstr "Priestorový zvuk 3D"
+
+msgid "Direção:"
+msgstr "Smer:"
+
+msgid "Altura:"
+msgstr "Výška:"
+
+msgid "Distância:"
+msgstr "Vzdialenosť:"
+
+msgid "&Girar"
+msgstr "O&táčať"
+
+msgid "Velocidade do Giro:"
+msgstr "Rýchlosť otáčania:"
+
+msgid "Frente"
+msgstr "Vpredu"
+
+msgid "Direita"
+msgstr "Vpravo"
+
+msgid "Esquerda"
+msgstr "Vľavo"
+
+msgid "Atrás"
+msgstr "Vzadu"
+
+msgid "Acima"
+msgstr "Hore"
+
+msgid "Abaixo"
+msgstr "Dole"
+
+msgid "Longe"
+msgstr "Ďaleko"
+
+msgid "Girando Devagar"
+msgstr "Pomalé otáčanie"
+
+msgid "Girando Rápido"
+msgstr "Rýchle otáčanie"
+
+msgid "Girando ao Contrário"
+msgstr "Otáčanie opačným smerom"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "Vopred načítať SoundFont do pa&mäte"

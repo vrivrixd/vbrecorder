@@ -115,7 +115,7 @@ const int XFADE_PAGE = 2;
 
 /* ---- Hotkeys ---- */
 
-enum { IDC_HK_FIRST = 301, IDC_HK_OK = 310 };
+enum { IDC_HK_FIRST = 301, IDC_HK_OK = 330 };
 
 HotkeysDialog::HotkeysDialog(ConfigManager& config)
     : ui::Dialog(tr("Configurar Teclas")), config_(config) {}
@@ -145,14 +145,19 @@ void HotkeysDialog::OnInit() {
         {L"renomear", tr("Renomear Gravação:")},
         {L"excluir", tr("Excluir Gravação:")},
         {L"abrir_pasta", tr("Abrir Pasta de Gravações:")},
+        {L"monitorar", tr("Monitorar Gravação:")},
         {L"mostrar", tr("Mostrar Janela Principal:")},
         {L"fechar", tr("Fechar Programa:")},
     };
     int id = IDC_HK_FIRST;
     for (auto& k : keys) {
         HWND lbl = Add(WC_STATICW, k.second, 0);
-        HWND ctrl = Add(WC_EDITW, config_.GetKey(k.first), EDIT | ES_CENTER, id++,
-                        WS_EX_CLIENTEDGE);
+        // Up to 1.5.5 the space bar and the plus key were written as
+        // themselves: "Ctrl+" (the space was lost) and "Ctrl++".
+        std::wstring key = config_.GetKey(k.first);
+        if (key.size() >= 2 && key.compare(key.size() - 2, 2, L"++") == 0) key = key.substr(0, key.size() - 1) + L"PLUS";
+        else if (!key.empty() && key.back() == L'+') key += L"SPACE";
+        HWND ctrl = Add(WC_EDITW, key, EDIT | ES_CENTER, id++, WS_EX_CLIENTEDGE);
         MakeHotkeyInput(ctrl);
         std::wstring tip = k.second;
         tip.erase(std::remove(tip.begin(), tip.end(), L':'), tip.end());
@@ -665,6 +670,9 @@ enum {
     IDC_AS_PICK,
 };
 
+/* The soundfont of the MIDI files of a background audio. */
+enum { IDC_AS_SOUNDFONT = 190, IDC_AS_SOUNDFONT_BROWSE, IDC_AS_PRELOAD };
+
 /* The test of a stream URL connected (wParam 0) or failed (the BASS error). */
 const UINT WM_URL_TEST = WM_APP + 20;
 
@@ -750,6 +758,25 @@ void AddSourceDialog::OnInit() {
         row->Add(btn_folder_browse_, 0, 0, 0);
         vbox->Add(std::move(row), 0, ui::LEFT | ui::RIGHT | ui::BOTTOM | ui::EXPAND, S(10));
     }
+    // MIDI files play with a soundfont: the one chosen here, or else the
+    // default one of BASSMIDI.
+    lbl_soundfont_ = ui::Create(hwnd_, WC_STATICW, tr("Sou&ndFont para MIDI:"), 0, 0);
+    txt_soundfont_ = ui::Create(hwnd_, WC_EDITW, editing_ ? edit_source_.fx.soundfont : std::wstring(),
+                                WS_TABSTOP | ES_AUTOHSCROLL, IDC_AS_SOUNDFONT, WS_EX_CLIENTEDGE);
+    btn_soundfont_browse_ =
+        ui::Create(hwnd_, WC_BUTTONW, tr("Procurar SoundFon&t..."), BUTTON, IDC_AS_SOUNDFONT_BROWSE);
+    vbox->Add(lbl_soundfont_, 0, ui::LEFT | ui::RIGHT, S(10));
+    {
+        auto row = HBox();
+        row->Add(txt_soundfont_, 1, ui::EXPAND | ui::RIGHT, S(5));
+        row->Add(btn_soundfont_browse_, 0, 0, 0);
+        vbox->Add(std::move(row), 0, ui::LEFT | ui::RIGHT | ui::BOTTOM | ui::EXPAND, S(10));
+    }
+    // The whole soundfont in memory before recording, so no note goes
+    // missing while a sample is read. Off by default.
+    chk_preload_ = ui::Create(hwnd_, WC_BUTTONW, tr("Pré-carregar SoundFont na &Memória"), CHECK, IDC_AS_PRELOAD);
+    Button_SetCheck(chk_preload_, editing_ && edit_source_.fx.soundfont_preload ? BST_CHECKED : BST_UNCHECKED);
+    vbox->Add(chk_preload_, 0, ui::LEFT | ui::RIGHT | ui::BOTTOM, S(10));
     // Unchecked, it plays once and then the source is silent.
     chk_loop_ = ui::Create(hwnd_, WC_BUTTONW, tr("Repet&ir ao Terminar"), CHECK, IDC_AS_LOOP);
     Button_SetCheck(chk_loop_, !editing_ || edit_source_.loop ? BST_CHECKED : BST_UNCHECKED);
@@ -783,7 +810,7 @@ void AddSourceDialog::OnInit() {
     // The crossfade of a background audio: each slider works on its own, and
     // all of them at 0 leave it out.
     {
-        const char* labels[3] = {"Antecipar o Pró&ximo Arquivo:", "Fade ao Te&rminar o Arquivo:", "Fade ao Co&meçar o Arquivo:"};
+        const char* labels[3] = {"Antecipar o Pró&ximo Arquivo:", "Fade ao Te&rminar o Arquivo:", "Fade ao Começar o Ar&quivo:"};
         const float values[3] = {fx_.xfade_ahead, fx_.xfade_out, fx_.xfade_in};
         for (int i = 0; i < 3; ++i) {
             lbl_xfade_[i] = ui::Create(hwnd_, WC_STATICW, tr(labels[i]), 0, 0);
@@ -999,6 +1026,9 @@ bool AddSourceDialog::OnCommand(int id, int code, HWND) {
                 UpdateFolderOptions();
             }
             return true;
+        case IDC_AS_SOUNDFONT_BROWSE:
+            if (code == BN_CLICKED) OnBrowseSoundFont();
+            return true;
         case IDC_AS_FILE_BROWSE:
         case IDC_AS_FOLDER_BROWSE:
             if (code == BN_CLICKED) OnBrowseBackground(id == IDC_AS_FOLDER_BROWSE);
@@ -1101,6 +1131,10 @@ void AddSourceDialog::PopulateFilter(int sel) {
     ui::Show(txt_file_, file);
     ui::Show(btn_file_browse_, file);
     ui::Show(btn_folder_browse_, file);
+    ui::Show(lbl_soundfont_, file);
+    ui::Show(txt_soundfont_, file);
+    ui::Show(btn_soundfont_browse_, file);
+    ui::Show(chk_preload_, file);
     ui::Show(chk_loop_, file);
     ui::Show(chk_shuffle_, file);
     ui::Show(chk_subfolders_, file);
@@ -1165,6 +1199,21 @@ void AddSourceDialog::UpdateFolderOptions() {
     bool folder = attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY);
     EnableWindow(chk_shuffle_, folder);
     EnableWindow(chk_subfolders_, folder);
+}
+
+std::wstring AddSourceDialog::SoundFontPath() const {
+    std::wstring path = Trim(ui::GetText(txt_soundfont_));
+    if (path.size() >= 2 && path.front() == L'"' && path.back() == L'"')
+        path = Trim(path.substr(1, path.size() - 2));
+    return path;
+}
+
+void AddSourceDialog::OnBrowseSoundFont() {
+    std::wstring path;
+    if (!PickFile(hwnd_, tr("SoundFont para MIDI"), tr("SoundFonts"), L"*.sf2;*.sf3;*.sfz;*.sf2pack", &path))
+        return;
+    SetWindowTextW(txt_soundfont_, path.c_str());
+    SetFocus(txt_soundfont_);
 }
 
 void AddSourceDialog::OnBrowseBackground(bool folder) {
@@ -1439,12 +1488,37 @@ void AddSourceDialog::OnOk() {
             SetFocus(txt_file_);
             return;
         }
+        // MIDI files need a soundfont: the one typed, which must open, or the
+        // default one of BASSMIDI.
+        std::wstring soundfont = SoundFontPath();
+        if (!soundfont.empty()) {
+            wchar_t full_font[MAX_PATH * 4];
+            DWORD nf = GetFullPathNameW(soundfont.c_str(), MAX_PATH * 4, full_font, nullptr);
+            if (nf > 0 && nf < MAX_PATH * 4) soundfont = full_font;
+            if (!SoundFontWorks(audio_.Bass(), soundfont)) {
+                ui::MsgBox(hwnd_, Format(tr("Não foi possível abrir a SoundFont:\n{caminho}"), {{L"caminho", soundfont}}),
+                           tr("Aviso"), MB_ICONWARNING | MB_OK);
+                SetFocus(txt_soundfont_);
+                return;
+            }
+        } else {
+            auto files = BackgroundFiles(path, subfolders);
+            bool midi = std::any_of(files.begin(), files.end(), [](const std::wstring& f) { return IsMidiFile(f); });
+            if (midi && !HasDefaultSoundFont(audio_.Bass())) {
+                ui::MsgBox(hwnd_, tr("Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."),
+                           tr("Aviso"), MB_ICONWARNING | MB_OK);
+                SetFocus(txt_soundfont_);
+                return;
+            }
+        }
         selected.type = L"file";
         selected.id = 0;
         selected.name = path;
         selected.volume = Volume();
         selected.pan = Pan();
         selected.fx = fx_;
+        selected.fx.soundfont = soundfont;
+        selected.fx.soundfont_preload = Button_GetCheck(chk_preload_) == BST_CHECKED;
         // A recorded file needs no cleaning: no noise remover.
         selected.fx.noise.on = false;
         selected.loop = Button_GetCheck(chk_loop_) == BST_CHECKED;

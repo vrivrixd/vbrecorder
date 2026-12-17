@@ -1189,7 +1189,7 @@ msgstr "M&ulai Berkas Berikutnya Lebih Awal:"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "Pudar di Ak&hir Berkas:"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "Mun&cul di Awal Berkas:"
 
 msgid "Mo&nitorar Gravação"
@@ -1239,3 +1239,75 @@ msgstr "{nome} tidak sedang berjalan. Buka programnya untuk mengujinya."
 
 msgid "Não foi possível testar este processo."
 msgstr "Tidak dapat menguji proses ini."
+
+msgid "Monitorar Gravação:"
+msgstr "Pantau Rekaman:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "Tidak dapat membuka SoundFont:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "Untuk memutar file MIDI, pilih SoundFont di SoundFont untuk MIDI."
+
+msgid "Procurar SoundFon&t..."
+msgstr "Telusuri SoundFont (&J)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "SoundFont &untuk MIDI:"
+
+msgid "SoundFont para MIDI"
+msgstr "SoundFont untuk MIDI"
+
+msgid "SoundFonts"
+msgstr "SoundFont"
+
+msgid "Som 3D"
+msgstr "Suara 3D"
+
+msgid "Direção:"
+msgstr "Arah:"
+
+msgid "Altura:"
+msgstr "Ketinggian:"
+
+msgid "Distância:"
+msgstr "Jarak:"
+
+msgid "&Girar"
+msgstr "B&erputar"
+
+msgid "Velocidade do Giro:"
+msgstr "Kecepatan Putaran:"
+
+msgid "Frente"
+msgstr "Depan"
+
+msgid "Direita"
+msgstr "Kanan"
+
+msgid "Esquerda"
+msgstr "Kiri"
+
+msgid "Atrás"
+msgstr "Belakang"
+
+msgid "Acima"
+msgstr "Atas"
+
+msgid "Abaixo"
+msgstr "Bawah"
+
+msgid "Longe"
+msgstr "Jauh"
+
+msgid "Girando Devagar"
+msgstr "Berputar Pelan"
+
+msgid "Girando Rápido"
+msgstr "Berputar Cepat"
+
+msgid "Girando ao Contrário"
+msgstr "Berputar Terbalik"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "Muat SoundFont ke memori lebih dulu (&Q)"

@@ -128,26 +128,40 @@ void Be32(std::string& out, DWORD v) {
 }  // namespace
 
 std::wstring ExpandTags(const std::wstring& text, const TagContext& ctx) {
+    return ExpandVariables(text, ctx, {});
+}
+
+std::wstring ExpandVariables(const std::wstring& text, const TagContext& ctx, const VariableValues& extra) {
+    std::vector<std::wstring> codes;
+    for (auto& e : extra) codes.push_back(e.first);
+    for (auto& v : TagVariables()) codes.push_back(v.code);
     std::wstring out;
     for (size_t i = 0; i < text.size();) {
         if (text[i] == L'$') {
             // The longest variable that is there, in any case.
-            const TagVariable* best = nullptr;
-            for (auto& v : TagVariables()) {
-                size_t n = wcslen(v.code);
-                if (i + n <= text.size() && ToLower(text.substr(i, n)) == v.code &&
-                    (!best || n > wcslen(best->code)))
-                    best = &v;
+            const std::wstring* best = nullptr;
+            for (auto& code : codes) {
+                if (i + code.size() <= text.size() && ToLower(text.substr(i, code.size())) == code &&
+                    (!best || code.size() > best->size()))
+                    best = &code;
             }
             if (best) {
-                out += Value(best->code, ctx);
-                i += wcslen(best->code);
+                auto own = std::find_if(extra.begin(), extra.end(), [&](const auto& e) { return e.first == *best; });
+                out += own != extra.end() ? own->second : Value(*best, ctx);
+                i += best->size();
                 continue;
             }
         }
         out += text[i++];
     }
     return out;
+}
+
+std::wstring ExpandPathVariables(const std::wstring& text, const SYSTEMTIME& when) {
+    TagContext ctx;
+    ctx.start = when;
+    return ExpandVariables(text, ctx,
+                           {{L"$time", Two(when.wHour) + L"-" + Two(when.wMinute)}, {L"$name", L"$name"}, {L"$part", L"$part"}});
 }
 
 TagValues ExpandTags(const TagValues& raw, const TagContext& ctx) {

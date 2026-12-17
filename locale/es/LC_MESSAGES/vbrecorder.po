@@ -1193,7 +1193,7 @@ msgstr "Adelantar el s&iguiente archivo:"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "F&undido al terminar el archivo:"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "Fundido al comen&zar el archivo:"
 
 msgid "Mo&nitorar Gravação"
@@ -1243,3 +1243,75 @@ msgstr "{nome} no se está ejecutando. Abra el programa para probarlo."
 
 msgid "Não foi possível testar este processo."
 msgstr "No se pudo probar este proceso."
+
+msgid "Monitorar Gravação:"
+msgstr "Monitorear la grabación:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "No se pudo abrir la SoundFont:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "Para reproducir archivos MIDI, elija una SoundFont en SoundFont para MIDI."
+
+msgid "Procurar SoundFon&t..."
+msgstr "Buscar SoundFont (&J)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "S&oundFont para MIDI:"
+
+msgid "SoundFont para MIDI"
+msgstr "SoundFont para MIDI"
+
+msgid "SoundFonts"
+msgstr "SoundFonts"
+
+msgid "Som 3D"
+msgstr "Sonido 3D"
+
+msgid "Direção:"
+msgstr "Dirección:"
+
+msgid "Altura:"
+msgstr "Altura:"
+
+msgid "Distância:"
+msgstr "Distancia:"
+
+msgid "&Girar"
+msgstr "&Girar"
+
+msgid "Velocidade do Giro:"
+msgstr "Velocidad de giro:"
+
+msgid "Frente"
+msgstr "Delante"
+
+msgid "Direita"
+msgstr "Derecha"
+
+msgid "Esquerda"
+msgstr "Izquierda"
+
+msgid "Atrás"
+msgstr "Detrás"
+
+msgid "Acima"
+msgstr "Arriba"
+
+msgid "Abaixo"
+msgstr "Abajo"
+
+msgid "Longe"
+msgstr "Lejos"
+
+msgid "Girando Devagar"
+msgstr "Girando despacio"
+
+msgid "Girando Rápido"
+msgstr "Girando rápido"
+
+msgid "Girando ao Contrário"
+msgstr "Girando al revés"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "&Precargar SoundFont en memoria"

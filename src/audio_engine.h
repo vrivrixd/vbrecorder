@@ -45,6 +45,8 @@ public:
     /* Loads the BASS DLLs and starts sound output. Without them, the program
        cannot work. */
     bool Load();
+    /* The BASS functions, for the dialogs that check a file with them. */
+    const BassApi& Bass() const { return b_; }
 
     /* Buffer size, in milliseconds. It applies to capture, from the next
        recording on; the Test button plays with a short buffer of its own,

@@ -1183,7 +1183,7 @@ msgstr "提前开始下一个文件(&N):"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "文件结尾淡出(&T):"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "文件开头淡入(&B):"
 
 msgid "Mo&nitorar Gravação"
@@ -1233,3 +1233,75 @@ msgstr "{nome} 未在运行。请打开该程序以进行测试。"
 
 msgid "Não foi possível testar este processo."
 msgstr "无法测试此进程。"
+
+msgid "Monitorar Gravação:"
+msgstr "监听录制:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "无法打开 SoundFont:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "要播放 MIDI 文件，请在“MIDI 的 SoundFont”中选择一个 SoundFont。"
+
+msgid "Procurar SoundFon&t..."
+msgstr "浏览 SoundFont(&M)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "MIDI 的 SoundFont(&T):"
+
+msgid "SoundFont para MIDI"
+msgstr "MIDI 的 SoundFont"
+
+msgid "SoundFonts"
+msgstr "SoundFont 文件"
+
+msgid "Som 3D"
+msgstr "3D 声音"
+
+msgid "Direção:"
+msgstr "方向:"
+
+msgid "Altura:"
+msgstr "高度:"
+
+msgid "Distância:"
+msgstr "距离:"
+
+msgid "&Girar"
+msgstr "旋转(&T)"
+
+msgid "Velocidade do Giro:"
+msgstr "旋转速度:"
+
+msgid "Frente"
+msgstr "前方"
+
+msgid "Direita"
+msgstr "右侧"
+
+msgid "Esquerda"
+msgstr "左侧"
+
+msgid "Atrás"
+msgstr "后方"
+
+msgid "Acima"
+msgstr "上方"
+
+msgid "Abaixo"
+msgstr "下方"
+
+msgid "Longe"
+msgstr "远处"
+
+msgid "Girando Devagar"
+msgstr "慢速旋转"
+
+msgid "Girando Rápido"
+msgstr "快速旋转"
+
+msgid "Girando ao Contrário"
+msgstr "反向旋转"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "将 SoundFont 预先载入内存(&J)"

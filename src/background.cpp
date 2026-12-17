@@ -22,6 +22,7 @@
 #include <numeric>
 #include <random>
 
+#include "soundfont.h"
 #include "util.h"
 
 namespace {
@@ -29,7 +30,8 @@ namespace {
 /* What BASS plays by itself or with the plugins that come with the program;
    the last ones through Windows (Media Foundation). */
 const wchar_t* const AUDIO_TYPES[] = {L"mp3", L"mp2", L"mp1", L"ogg", L"wav", L"aif", L"aiff",
-                                      L"flac", L"opus", L"m4a", L"aac", L"wma"};
+                                      L"flac", L"opus", L"m4a", L"aac", L"wma",
+                                      L"mid", L"midi", L"rmi", L"kar"};
 
 bool IsAudioFile(const std::wstring& name) {
     std::wstring base, ext;
@@ -138,6 +140,54 @@ void BackgroundPlayer::NewOrder() {
 BackgroundPlayer::~BackgroundPlayer() {
     CloseVoice(next_);
     CloseVoice(cur_);
+    soundfonts::Release(b_, soundfont_);
+}
+
+bool IsMidiFile(const std::wstring& name) {
+    std::wstring base, ext;
+    SplitExt(name, &base, &ext);
+    std::wstring type = ToLower(ext);
+    return type == L".mid" || type == L".midi" || type == L".rmi" || type == L".kar";
+}
+
+bool SoundFontWorks(const BassApi& b, const std::wstring& path) {
+    if (!b.MidiFontInit || path.empty()) return false;
+    DWORD font = b.MidiFontInit(path.c_str(), BASS_UNICODE);
+    if (!font) return false;
+    b.MidiFontFree(font);
+    return true;
+}
+
+bool HasDefaultSoundFont(const BassApi& b) {
+    // Windows' own sounds, converted.
+    if (soundfonts::WindowsAvailable(b)) return true;
+    // A stream with no file in it: the fonts it gets are BASSMIDI's own.
+    if (!b.MidiStreamCreateFile || !b.MidiStreamGetFonts) return false;
+    static const unsigned char empty_midi[] = {'M', 'T', 'h', 'd', 0, 0, 0, 6, 0, 0, 0, 1, 0, 96,
+                                               'M', 'T', 'r', 'k', 0, 0, 0, 4, 0, 0xFF, 0x2F, 0};
+    DWORD s = b.MidiStreamCreateFile(TRUE, empty_midi, 0, sizeof(empty_midi), BASS_STREAM_DECODE, 44100);
+    if (!s) return false;
+    BASS_MIDI_FONT font = {};
+    DWORD n = b.MidiStreamGetFonts(s, &font, 1);
+    b.StreamFree(s);
+    return n != (DWORD)-1 && n > 0 && font.font;
+}
+
+void BackgroundPlayer::SetSoundFont(const std::wstring& path) {
+    if (path == soundfont_path_ && soundfont_set_) return;
+    soundfont_path_ = path;
+    soundfont_set_ = true;
+    DWORD old = soundfont_;
+    // The one chosen, or Windows' own sounds; shared with the other sources.
+    soundfont_ = soundfonts::Acquire(b_, path);
+    // The MIDI files playing change to it; BASSMIDI keeps the old one until
+    // they let go of it.
+    if (b_.MidiStreamSetFonts) {
+        BASS_MIDI_FONT font = {soundfont_, -1, 0};
+        for (Voice* v : {&cur_, &next_})
+            if (v->stream && v->midi) b_.MidiStreamSetFonts(v->stream, soundfont_ ? &font : nullptr, soundfont_ ? 1 : 0);
+    }
+    soundfonts::Release(b_, old);
 }
 
 void BackgroundPlayer::SetCrossfade(double ahead, double fade_out, double fade_in) {
@@ -170,8 +220,23 @@ bool BackgroundPlayer::OpenAt(Voice& v, size_t index, QWORD pos, bool fade_in) {
     // that is where the next one comes in.
     DWORD mixer = b_.MixerStreamCreate(rate_, chans_, BASS_SAMPLE_FLOAT | BASS_STREAM_DECODE);
     if (!mixer) return false;
-    DWORD s = b_.StreamCreateFile(FALSE, files_[order_[index]].c_str(), 0, 0,
-                                  BASS_STREAM_DECODE | BASS_SAMPLE_FLOAT | BASS_UNICODE);
+    const std::wstring& file = files_[order_[index]];
+    const bool midi = IsMidiFile(file);
+    DWORD s = 0;
+    if (midi) {
+        // With BASSMIDI, at the rate of the recording, the notes ringing out
+        // at the end; the soundfont chosen, or BASSMIDI's own.
+        if (b_.MidiStreamCreateFile)
+            s = b_.MidiStreamCreateFile(FALSE, file.c_str(), 0, 0,
+                                        BASS_STREAM_DECODE | BASS_SAMPLE_FLOAT | BASS_UNICODE | BASS_MIDI_DECAYEND,
+                                        (DWORD)rate_);
+        if (s && soundfont_ && b_.MidiStreamSetFonts) {
+            BASS_MIDI_FONT font = {soundfont_, -1, 0};
+            b_.MidiStreamSetFonts(s, &font, 1);
+        }
+    } else {
+        s = b_.StreamCreateFile(FALSE, file.c_str(), 0, 0, BASS_STREAM_DECODE | BASS_SAMPLE_FLOAT | BASS_UNICODE);
+    }
     if (!s) {
         b_.StreamFree(mixer);
         return false;
@@ -184,6 +249,7 @@ bool BackgroundPlayer::OpenAt(Voice& v, size_t index, QWORD pos, bool fade_in) {
     }
     v.mixer = mixer;
     v.stream = s;
+    v.midi = midi;
     v.index = index;
     v.fade_in = fade_in;
     // Where it is and how long it is, in frames of the rate wanted: the

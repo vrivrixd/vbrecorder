@@ -1208,7 +1208,7 @@ msgstr "تقديم الملف التالي(&N):"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "تلاشي عند انتهاء الملف(&T):"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "تلاشي عند بدء الملف(&B):"
 
 msgid "Mo&nitorar Gravação"
@@ -1258,3 +1258,75 @@ msgstr "{nome} ليس قيد التشغيل. افتح البرنامج لاخت�
 
 msgid "Não foi possível testar este processo."
 msgstr "تعذر اختبار هذه العملية."
+
+msgid "Monitorar Gravação:"
+msgstr "مراقبة التسجيل:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "تعذر فتح SoundFont:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "لتشغيل ملفات MIDI، اختر SoundFont في SoundFont لملفات MIDI."
+
+msgid "Procurar SoundFon&t..."
+msgstr "استعراض SoundFont(&M)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "SoundFont لملفات MIDI(&T):"
+
+msgid "SoundFont para MIDI"
+msgstr "SoundFont لملفات MIDI"
+
+msgid "SoundFonts"
+msgstr "ملفات SoundFont"
+
+msgid "Som 3D"
+msgstr "صوت ثلاثي الأبعاد"
+
+msgid "Direção:"
+msgstr "الاتجاه:"
+
+msgid "Altura:"
+msgstr "الارتفاع:"
+
+msgid "Distância:"
+msgstr "المسافة:"
+
+msgid "&Girar"
+msgstr "دوران(&T)"
+
+msgid "Velocidade do Giro:"
+msgstr "سرعة الدوران:"
+
+msgid "Frente"
+msgstr "أمام"
+
+msgid "Direita"
+msgstr "يمين"
+
+msgid "Esquerda"
+msgstr "يسار"
+
+msgid "Atrás"
+msgstr "خلف"
+
+msgid "Acima"
+msgstr "أعلى"
+
+msgid "Abaixo"
+msgstr "أسفل"
+
+msgid "Longe"
+msgstr "بعيد"
+
+msgid "Girando Devagar"
+msgstr "دوران بطيء"
+
+msgid "Girando Rápido"
+msgstr "دوران سريع"
+
+msgid "Girando ao Contrário"
+msgstr "دوران عكسي"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "تحميل SoundFont مسبقًا في الذاكرة(&J)"

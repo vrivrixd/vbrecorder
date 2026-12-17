@@ -1185,7 +1185,7 @@ msgstr "次のファイルを早めに開始(&N):"
 msgid "Fade ao Te&rminar o Arquivo:"
 msgstr "ファイルの終わりのフェード(&T):"
 
-msgid "Fade ao Co&meçar o Arquivo:"
+msgid "Fade ao Começar o Ar&quivo:"
 msgstr "ファイルの始まりのフェード(&B):"
 
 msgid "Mo&nitorar Gravação"
@@ -1235,3 +1235,75 @@ msgstr "{nome} は実行されていません。テストするにはプログ�
 
 msgid "Não foi possível testar este processo."
 msgstr "このプロセスをテストできませんでした。"
+
+msgid "Monitorar Gravação:"
+msgstr "録音をモニター:"
+
+msgid "Não foi possível abrir a SoundFont:\n{caminho}"
+msgstr "SoundFont を開けませんでした:\n{caminho}"
+
+msgid "Para tocar arquivos MIDI, escolha uma SoundFont em SoundFont para MIDI."
+msgstr "MIDI ファイルを再生するには、「MIDI 用 SoundFont」で SoundFont を選んでください。"
+
+msgid "Procurar SoundFon&t..."
+msgstr "SoundFont を参照(&M)..."
+
+msgid "Sou&ndFont para MIDI:"
+msgstr "MIDI 用 SoundFont(&T):"
+
+msgid "SoundFont para MIDI"
+msgstr "MIDI 用 SoundFont"
+
+msgid "SoundFonts"
+msgstr "SoundFont"
+
+msgid "Som 3D"
+msgstr "3D サウンド"
+
+msgid "Direção:"
+msgstr "方向:"
+
+msgid "Altura:"
+msgstr "高さ:"
+
+msgid "Distância:"
+msgstr "距離:"
+
+msgid "&Girar"
+msgstr "回転(&T)"
+
+msgid "Velocidade do Giro:"
+msgstr "回転速度:"
+
+msgid "Frente"
+msgstr "前"
+
+msgid "Direita"
+msgstr "右"
+
+msgid "Esquerda"
+msgstr "左"
+
+msgid "Atrás"
+msgstr "後ろ"
+
+msgid "Acima"
+msgstr "上"
+
+msgid "Abaixo"
+msgstr "下"
+
+msgid "Longe"
+msgstr "遠く"
+
+msgid "Girando Devagar"
+msgstr "ゆっくり回転"
+
+msgid "Girando Rápido"
+msgstr "速く回転"
+
+msgid "Girando ao Contrário"
+msgstr "逆回転"
+
+msgid "Pré-carregar SoundFont na &Memória"
+msgstr "SoundFont をメモリに事前読み込み(&J)"

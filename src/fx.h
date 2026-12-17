@@ -49,6 +49,7 @@ enum EffectKind {
     FX_PITCH,
     FX_CHORUS,
     FX_FLANGER,
+    FX_3D,
     FX_DELAY,
     FX_REVERB,
     FX_CONVOLUTION,
@@ -107,6 +108,10 @@ struct FxSettings {
     // one playing, which goes down over its last fade_out seconds, while the
     // next comes up over its first fade_in seconds; 0 leaves each out.
     float xfade_ahead = 0, xfade_out = 0, xfade_in = 0;
+    // Background audio: the soundfont of its MIDI files; empty for Windows'
+    // own sounds. Preloaded: read whole into memory beforehand.
+    std::wstring soundfont;
+    bool soundfont_preload = false;
 
     FxSettings();  // every effect off, with the values of its first preset
 

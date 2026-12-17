@@ -47,6 +47,19 @@ history.
   once. With "Shuffle", a folder plays in a random order, a new one each time
   it repeats. With "Include Subfolders", the audio files of the folders inside
   it play too, each folder after the files of the one above it. It has its own volume, equalizer, effects and stereo setting.
+  MIDI files (`.mid`, `.midi`, `.rmi`, `.kar`) play too, with BASSMIDI and
+  the soundfont (`.sf2`, `.sf3` or `.sfz`) chosen in "SoundFont for MIDI",
+  right after the file or folder; free ones of good quality are
+  GeneralUser GS and FluidR3_GM. Without one, they play with the General
+  MIDI sounds of Windows itself (those of the Microsoft GS Wavetable Synth):
+  BASSMIDI does not read their format (DLS), so the program converts them
+  into a soundfont in memory, from the copy in the Windows folder; nothing of
+  them comes with the program. "Preload SoundFont into Memory" (off by
+  default) reads the whole soundfont into memory in the background as soon as
+  the source is added, and when the program opens, so no note goes missing
+  while one of its sounds is read for the first time; a large soundfont takes
+  as much memory as its size. Each MIDI file starts with the reverb, chorus
+  and instruments at their defaults, whatever the one before it changed.
   It is only heard in the recording, unless "Play While Recording" is checked:
   then it is also played, as it is recorded, with its volume and balance but
   without the equalizer, effects or side chain, which are heard with "Monitor
@@ -95,7 +108,7 @@ history.
   own gain, a preamp, and presets: the classic Winamp ones, plus curves for
   voice, podcast, telephone and more. The sliders say the gain in dB to the
   screen reader: the arrows move 0.5 dB, Page Up and Page Down 3 dB.
-- **Effects per source.** Compressor, pitch shift, chorus, flanger, delay,
+- **Effects per source.** Compressor, pitch shift, chorus, flanger, 3D sound, delay,
   reverb and convolution reverb, each with its controls and
   presets (the reverb ones based on Audacity's). They are applied in that
   order, after the noise remover and the equalizer. The convolution reverb
@@ -106,6 +119,23 @@ history.
   has a pre-delay. Each effect starts with a Flat preset, which changes
   nothing, and its sliders say the value itself (ms, dB, semitones): the
   arrows move one step, Page Up and Page Down a larger one.
+- **3D sound.** For headphones: the source is heard from a point around the
+  head, set by its direction (0 in front, 90 to the right, -90 to the left,
+  180 behind), height (-40 below to 90 above) and distance, through the
+  responses of the ears of a dummy head measured at each point (MIT KEMAR,
+  diffuse-field equalized). As OpenAL Soft does with the same measurements,
+  each response is split into the time the sound takes to reach each ear and
+  a minimum-phase filter for the color the ear gives it; when the sound moves,
+  the times glide sample by sample and the filters blend, so it passes by the
+  sides without a hollow, phasey sound.
+  With "Turn Around", it goes round the head, starting from the direction, at
+  the turning speed in turns per minute; a negative speed turns the other way.
+  It comes before the delay and the reverbs, which give the recording its
+  place and last longer, so their echoes come from all around and not only
+  from the point. It takes the source as one sound by itself, so a mono
+  microphone can be placed as well; with it on, Mono no longer joins the sides
+  at the end, which would undo it. Its presets start in front, since no position leaves
+  the sound as it is.
 - **Noise remover** for audio devices, with RNNoise: it cleans up fans, hiss
   and background noise from a microphone, with an adjustable intensity, shown
   only while the remover is on.
@@ -129,6 +159,10 @@ history.
   the cursor is: the file name (`$name`), the format (`$format`), the part
   number (`$part`), the date (`$date`, `$year`, `$month`, `$day`), the time
   (`$time`), the user name (`$user`) and the computer name (`$computer`).
+  The file name and folder fields of the main window take them too, typed
+  (`C:\Recordings\$year\$month`, for example, makes a folder for each month),
+  with the time as `14-30`, since a file name cannot have a colon; the folders
+  are made when recording.
   Until the tags are set, the title is the file name and both artists are VB
   Recorder; an empty field writes no tag. In MP3, OGG, OPUS and FLAC a double
   quote in a tag becomes an apostrophe.
@@ -151,7 +185,9 @@ history.
   OGG and OPUS, the part already recorded is encoded again.
 - **Global hotkeys**, configurable, that work with the window minimized or
   hidden: record, pause and continue, stop, play, rename, delete, open the
-  recordings folder, show the window and close the program.
+  recordings folder, turn monitoring on and off, show the window and close the
+  program. Any key of the keyboard can be used, the space bar (shown as
+  `SPACE`) and letters such as Ç included.
 - **Tray menu.** With the window minimized or hidden, the tray icon's menu
   records, pauses, stops, continues the last recording, plays, renames and
   deletes it, changes the format and what to do when the recording ends, turns
@@ -203,7 +239,12 @@ history.
   computer, as soon as the recording stops, by Stop or by itself. "Run command"
   shows the "Command to Run" field, which takes what the Windows Run box takes:
   a program, a document, a folder or an address, with its parameters; if it
-  cannot be run, a message says why. Closing the program stays
+  cannot be run, a message says why. The command takes the tags' variables
+  plus `$path` (the full path of the recording), `$folder`, and `$extension`,
+  from the first file of the recording; `$name` is its name without the
+  extension. It runs in the recording's folder, so
+  `"C:\Program Files\REAPER (x64)\reaper.exe" "$path"` opens the recording in
+  REAPER; paths with spaces go in quotes, as in Windows. Closing the program stays
   chosen; after running a command, hibernating, sleeping, shutting down or
   restarting, the choice goes back to doing nothing. Hibernate and sleep are listed only where
   the computer has them; with Modern Standby, sleep turns the screen off, which
@@ -399,20 +440,26 @@ Structure:
 - `src/fx.cpp` — equalizer, effects, noise remover and side chain settings, and their presets.
 - `src/fx_chain.cpp` — the processing of each source (BASS_FX, RNNoise and the delay).
 - `src/convolver.cpp` — the convolution reverb.
+- `src/spatial.cpp` — the 3D sound, with the MIT KEMAR responses.
 - `src/background.cpp` — background audio: the files of a source, played in turn.
+- `src/soundfont.cpp` — the soundfonts of MIDI files, shared and preloaded, and the
+  conversion of the Windows General MIDI sounds (DLS) into a soundfont.
 - `src/net_source.cpp` — a stream URL as a source, connected and connected again on its own thread.
 - `src/m4a_writer.cpp` — M4A files, with the AAC encoder of Windows (Media Foundation).
 - `src/tags.cpp` — the tags of the recordings, their variables, and how each format takes them.
 - `src/schedule.cpp` — scheduled recordings: their dates and times.
 - `src/fx_dialogs.cpp` — the equalizer, effects and noise remover dialogs.
 - `src/ui.cpp` — interface foundation: native controls and window layout.
-- `res/` — manifest, version information and the list of embedded translations.
+- `res/` — manifest, version information, the list of embedded translations and
+  the responses of the 3D sound (`hrtf_kemar.bin`).
 - `locale/` — translation catalogs, one per language.
 - `lib/x64`, `lib/x86` — BASS libraries for each architecture.
 - `third_party/rnnoise` — RNNoise, the noise remover.
 - `.github/workflows/build.yml` — builds and publishes the release zips.
 - `installer/` — the Inno Setup script and its extra languages.
 - `tools/language_compiler.py` — compiles the `.po` files into `.mo`.
+- `tools/make_hrtf.py` — makes `res/hrtf_kemar.bin` from the MIT KEMAR "diffuse" set:
+  per-ear delays and minimum-phase filters.
 
 ## License
 
@@ -423,6 +470,14 @@ The libraries in the `lib` folder (BASS and its add-ons, BASS_FX among them)
 are **not** covered by that license. They belong to
 [un4seen Developments](https://www.un4seen.com/) and follow the BASS terms,
 which make it free for non-commercial use.
+
+The 3D sound uses the
+[MIT KEMAR measurements](https://sound.media.mit.edu/resources/KEMAR.html) by
+Bill Gardner and Keith Martin, MIT Media Lab Machine Listening Group,
+Copyright 1994 by the MIT Media Laboratory, provided free with no restrictions
+on use, provided the authors are cited. The way they are used (per-ear delays
+and minimum-phase filters) follows [OpenAL Soft](https://openal-soft.org/),
+whose code is not used.
 
 [RNNoise](https://github.com/xiph/rnnoise), in `third_party/rnnoise`, is by
 Jean-Marc Valin and contributors (Xiph.Org, Mozilla, Amazon), under the BSD

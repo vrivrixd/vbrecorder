@@ -72,6 +72,9 @@ public:
        last `fade_out`, while the next one comes up over its first
        `fade_in`. Each works on its own. */
     void SetCrossfade(double ahead, double fade_out, double fade_in);
+    /* The soundfont (.sf2, .sf3 or .sfz) of the MIDI files; empty for the
+       default one of BASSMIDI. A MIDI file playing changes to it at once. */
+    void SetSoundFont(const std::wstring& path);
 
 private:
     /* A file being played, through a mixer of its own that converts it to
@@ -82,6 +85,7 @@ private:
         size_t index = 0;  // in order_
         long long pos = 0, length = -1;
         bool fade_in = false;  // it came in after another file: it comes up
+        bool midi = false;
     };
 
     bool OpenAt(Voice& v, size_t index, QWORD pos, bool fade_in);
@@ -108,4 +112,14 @@ private:
     bool done_ = false;
     double ahead_ = 0, fade_out_ = 0, fade_in_ = 0;  // seconds
     std::vector<float> scratch_;
+    std::wstring soundfont_path_;
+    DWORD soundfont_ = 0;  // BASSMIDI's handle, or 0
+    bool soundfont_set_ = false;
 };
+
+/* Whether the file is a MIDI file (.mid, .midi, .rmi, .kar). */
+bool IsMidiFile(const std::wstring& name);
+/* A soundfont that BASSMIDI opens; false, with nothing loaded, if it does not. */
+bool SoundFontWorks(const BassApi& bass, const std::wstring& path);
+/* Whether BASSMIDI has a soundfont of its own to play MIDI files without one. */
+bool HasDefaultSoundFont(const BassApi& bass);

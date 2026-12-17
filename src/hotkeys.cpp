@@ -130,6 +130,8 @@ const KeyName KEYS[] = {
     {L"LAUNCH_MAIL", VK_LAUNCH_MAIL, ANY},
     {L"LAUNCH_APP1", VK_LAUNCH_APP1, ANY},
     {L"LAUNCH_APP2", VK_LAUNCH_APP2, ANY},
+    // "+" separates the keys of a hotkey, so the key that types it has a name.
+    {L"PLUS", VK_OEM_PLUS, ANY},
     // Only for reading the .ini: the capture field never writes these.
     {L"SHIFT", VK_SHIFT, ANY},
     {L"ALT", VK_MENU, ANY},
@@ -138,18 +140,30 @@ const KeyName KEYS[] = {
 
 bool Extended(LPARAM lparam) { return (lparam & (1 << 24)) != 0; }
 
-/* Name of the key, or its character if it is a printable ASCII character. */
+/* The character a key types in the keyboard layout, without modifiers
+   (Ç, ´ or ~ on a Brazilian keyboard), or 0. Dead keys count. */
+wchar_t KeyChar(UINT vk) {
+    UINT ch = MapVirtualKeyW(vk, MAPVK_VK_TO_CHAR) & 0x7FFFFFFF;
+    if (ch <= 32 || ch == 127 || ch > 0xFFFF) return 0;
+    return (wchar_t)ch;
+}
+
+/* Name of the key, or the character it types. */
 std::wstring KeyLabel(UINT vk, bool ext) {
     if ((vk >= 'A' && vk <= 'Z') || (vk >= '0' && vk <= '9')) return std::wstring(1, (wchar_t)vk);
     for (auto& k : KEYS) {
         if (k.vk != vk || k.vk == VK_SHIFT || k.vk == VK_MENU || k.vk == VK_CONTROL) continue;
-        if (k.ext == ANY || (k.ext == EXTENDED) == ext) {
-            if (vk == VK_SPACE) return L" ";
-            return k.name;
-        }
+        // Where the key types "+", PLUS; elsewhere (=, for example) its character.
+        if (k.vk == VK_OEM_PLUS && KeyChar(vk) != L'+') continue;
+        if (k.ext == ANY || (k.ext == EXTENDED) == ext) return k.name;
     }
-    UINT ch = MapVirtualKeyW(vk, MAPVK_VK_TO_CHAR) & 0x7FFF;
-    if (ch >= 32 && ch <= 126) return std::wstring(1, (wchar_t)towupper((wint_t)ch));
+    wchar_t ch = KeyChar(vk);
+    if (ch == L'+') return L"PLUS";
+    if (ch) {
+        wchar_t up[2] = {ch, 0};
+        CharUpperBuffW(up, 1);
+        return std::wstring(1, up[0]);
+    }
     return std::wstring();
 }
 
@@ -214,6 +228,9 @@ void ParseHotkey(const std::wstring& text, UINT* mods, UINT* vk) {
     if (text.empty()) return;
     std::wstring upper = text;
     CharUpperBuffW(&upper[0], (DWORD)upper.size());
+    // Up to 1.5.5 the plus key was written as itself: "Ctrl++".
+    if (upper.size() >= 2 && upper.compare(upper.size() - 2, 2, L"++") == 0)
+        upper = upper.substr(0, upper.size() - 1) + L"PLUS";
     std::vector<std::wstring> parts;
     size_t pos = 0;
     while (pos <= upper.size()) {
@@ -229,14 +246,32 @@ void ParseHotkey(const std::wstring& text, UINT* mods, UINT* vk) {
         else if (parts[i] == L"WIN") *mods |= MOD_WIN;
     }
     std::wstring key = Trim(parts.back());
+    // Versions up to 1.5.5 wrote the space bar as a space, which the .ini
+    // then lost: "Ctrl+" was Ctrl+Space.
+    if (key.empty() && parts.size() >= 2 && *mods) {
+        *vk = VK_SPACE;
+        return;
+    }
     if (key.size() == 1) {
         wchar_t c = key[0];
         if ((c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9')) {
             *vk = c;
-        } else {
-            SHORT scan = VkKeyScanW(c);
-            *vk = (scan != -1 && LOBYTE(scan) != 0xFF) ? LOBYTE(scan) : c;
+            return;
         }
+        // The key that types it in this layout, lower or upper case.
+        for (UINT v = 1; v < 256; ++v) {
+            if (v >= VK_NUMPAD0 && v <= VK_DIVIDE) continue;  // the numpad has its own names
+            wchar_t k = KeyChar(v);
+            if (!k) continue;
+            wchar_t up[2] = {k, 0};
+            CharUpperBuffW(up, 1);
+            if (k == c || up[0] == c) {
+                *vk = v;
+                return;
+            }
+        }
+        SHORT scan = VkKeyScanW(c);
+        if (scan != -1 && LOBYTE(scan) != 0xFF) *vk = LOBYTE(scan);
         return;
     }
     for (auto& k : KEYS) {
